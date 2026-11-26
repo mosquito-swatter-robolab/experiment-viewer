@@ -1,0 +1,33 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Package manager and build output
+node_modules/
+dist/
+coverage/
+.cache/
+
+# Generated experiment media
+*.mp4
+*.webm
+*.mov
+media/
+!assets/videos/*.mp4
+
+# Local tools and editors
+.superpowers/
+.idea/
+.vscode/
+*.swp
+*.swo
+docs/
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.log

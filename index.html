@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MuJoCo 로봇 실험 영상을 조건과 판정 정보와 함께 살펴보는 공개 뷰어">
+  <title>MuJoCo Experiment Viewer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <main class="workspace">
+      <aside class="library" aria-label="실험 탐색">
+        <div class="sidebar-brand">
+          <a class="brand" href="./" aria-label="MuJoCo Experiment Viewer 홈">
+            <span class="brand-mark" aria-hidden="true">M</span>
+            <span>
+              <strong>Experiment Viewer</strong>
+              <small>mosquito-swatter-robolab</small>
+            </span>
+          </a>
+          <p class="archive-status"><span aria-hidden="true"></span> 공개 실험 아카이브</p>
+        </div>
+
+        <div class="library-heading">
+          <p class="eyebrow">MUJOCO RECORDS</p>
+          <h1>실험을 골라<br>결과를 확인하세요</h1>
+          <p>동일한 조건에서 기록한 장면과 판정 근거를 함께 봅니다.</p>
+        </div>
+
+        <div class="search-wrap">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.15a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/></svg>
+          <input id="experiment-search" type="search" aria-label="실험 검색" placeholder="시드, 조건, 키워드 검색">
+        </div>
+
+        <div class="category-filter" aria-label="실험 분류">
+          <button type="button" data-category="all" aria-pressed="true">전체</button>
+          <button type="button" data-category="bedroom" aria-pressed="false">침실 보호</button>
+          <button type="button" data-category="contact" aria-pressed="false">접촉 검증</button>
+          <button type="button" data-category="fly" aria-pressed="false">초파리</button>
+        </div>
+
+        <p class="result-count" id="result-count" aria-live="polite">실험을 불러오는 중</p>
+        <div class="experiment-list" id="experiment-list" role="list"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          <strong>조건에 맞는 실험이 없습니다.</strong>
+          <span>검색어 또는 분류를 바꿔 보세요.</span>
+        </div>
+      </aside>
+
+      <section class="viewer" aria-labelledby="experiment-title">
+        <div class="stage">
+          <video id="experiment-video" controls playsinline preload="metadata" aria-describedby="experiment-outcome">
+            이 브라우저는 HTML 비디오를 지원하지 않습니다.
+          </video>
+          <div class="stage-placeholder" id="stage-placeholder">
+            <span aria-hidden="true">μ</span>
+            <p>실험 영상을 준비하는 중입니다.</p>
+          </div>
+          <p class="video-error" id="video-error" aria-live="polite" hidden></p>
+        </div>
+
+        <div class="playback-bar" aria-label="재생 속도">
+          <span>재생 속도</span>
+          <div class="speed-buttons">
+            <button type="button" data-speed="0.25">0.25×</button>
+            <button type="button" data-speed="0.5">0.5×</button>
+            <button type="button" data-speed="1" aria-pressed="true">1×</button>
+            <button type="button" data-speed="2">2×</button>
+          </div>
+          <span class="player-hint">영상 내부 표시는 시뮬레이션 시간 기준</span>
+        </div>
+        <div class="speed-buttons view-buttons" id="experiment-views" role="group" aria-label="재생 시점" hidden></div>
+
+        <article class="experiment-detail">
+          <header class="detail-heading">
+            <div>
+              <p class="eyebrow" id="experiment-category">EXPERIMENT</p>
+              <h2 id="experiment-title">실험을 선택해 주세요</h2>
+            </div>
+            <span class="verdict" id="experiment-verdict">준비 중</span>
+          </header>
+
+          <p class="experiment-summary" id="experiment-summary"></p>
+          <p id="experiment-evidence" hidden><a id="experiment-evidence-link"></a></p>
+
+          <section class="outcome-card" aria-labelledby="outcome-heading">
+            <p id="outcome-heading">관찰 결과</p>
+            <strong id="experiment-outcome">실험 데이터를 불러오고 있습니다.</strong>
+          </section>
+
+          <dl class="metadata">
+            <div>
+              <dt>Seed</dt>
+              <dd id="experiment-seed">—</dd>
+            </div>
+            <div>
+              <dt>Condition</dt>
+              <dd id="experiment-condition">—</dd>
+            </div>
+            <div>
+              <dt>Renderer</dt>
+              <dd>MuJoCo</dd>
+            </div>
+          </dl>
+
+          <div class="tags" id="experiment-tags" aria-label="실험 태그"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Recorded simulation evidence · mosquito-swatter-robolab</p>
+      <p id="app-status" aria-live="polite">카탈로그 연결 중</p>
+    </footer>
+  </div>
+
+  <script defer src="data/experiments.js"></script>
+  <script defer src="data/banana-kitchen-five.js"></script>
+  <script defer src="src/catalog.js"></script>
+  <script defer src="src/app.js"></script>
+</body>
+</html>

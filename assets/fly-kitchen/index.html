@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>초파리 관찰실</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f3efe5;
+  --paper-hi:#fbf8ef;
+  --panel:rgba(250,247,238,.78);
+  --ink:#15231d;
+  --ink-2:#33443b;
+  --moss:#5f7063;
+  --line:rgba(21,35,29,.16);
+  --line-soft:rgba(21,35,29,.085);
+  --amber:#b57a2a;
+  --amber-soft:rgba(181,122,42,.16);
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua","Noto Serif KR","Nanum Myeongjo",Batang,serif;
+  --sans:"Inter","Helvetica Neue","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  overflow:hidden;
+  background:
+    radial-gradient(1100px 760px at 6% -12%,#fdfaf2 0,transparent 58%),
+    radial-gradient(900px 620px at 104% 4%,rgba(201,213,198,.46),transparent 56%),
+    var(--paper);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit}
+[hidden]{display:none!important}
+.app{
+  height:100vh;height:100dvh;
+  display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px;
+  padding:18px clamp(16px,2vw,30px) 20px;
+}
+.masthead{
+  display:flex;align-items:baseline;justify-content:space-between;gap:20px;
+  padding-bottom:12px;border-bottom:1px solid var(--line);
+}
+h1{
+  margin:0;font-family:var(--serif);font-weight:600;
+  font-size:clamp(20px,1.7vw,25px);letter-spacing:-.015em;line-height:1.05;
+}
+.sub{
+  display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap;
+  font-size:10.5px;letter-spacing:.14em;color:var(--moss);
+}
+.sub::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--amber)}
+.stage{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(316px,372px);
+  gap:clamp(14px,1.5vw,22px);min-height:0;
+}
+.viewport{display:flex;flex-direction:column;gap:11px;min-height:0}
+.viewbar{display:flex;align-items:center;gap:10px;min-height:34px}
+.viewgroup{
+  display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);
+  border-radius:999px;background:rgba(255,253,246,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+}
+.viewgroup button{
+  appearance:none;border:0;background:transparent;color:var(--ink-2);
+  font-size:12.5px;line-height:1;padding:8px 13px;border-radius:999px;
+  cursor:pointer;transition:background .16s,color .16s;
+}
+.viewgroup button:hover{background:rgba(21,35,29,.06)}
+.viewgroup button[aria-pressed="true"]{background:var(--ink);color:var(--paper-hi)}
+.viewhint{margin-left:auto;font-size:10.5px;letter-spacing:.03em;color:var(--moss);white-space:nowrap}
+.scene-host{
+  position:relative;flex:1;min-height:0;border:1px solid rgba(21,35,29,.18);
+  border-radius:22px;overflow:hidden;background:#e7e2d5;cursor:grab;
+  touch-action:none;
+  box-shadow:0 22px 48px -36px rgba(21,35,29,.6),inset 0 1px 0 rgba(255,255,255,.65);
+}
+.scene-host:active{cursor:grabbing}
+.scene-host:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.scene-host canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene-host::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 0 70px rgba(21,35,29,.16);z-index:1;
+}
+.legend{
+  position:absolute;left:14px;bottom:14px;z-index:3;pointer-events:none;
+  display:flex;align-items:center;gap:8px;padding:7px 11px;
+  border:1px solid rgba(255,255,255,.55);border-radius:999px;
+  background:rgba(248,245,235,.8);color:var(--ink-2);
+  font-size:10.5px;letter-spacing:.04em;backdrop-filter:blur(8px);
+  box-shadow:0 8px 22px -16px rgba(21,35,29,.7);
+}
+.legend-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+.locator{
+  position:absolute;left:0;top:0;z-index:4;width:0;height:0;pointer-events:none;
+  transition:opacity .14s ease,visibility .14s;
+}
+.locator.is-hidden{opacity:0;visibility:hidden}
+.locator::before{
+  content:"";position:absolute;left:18px;top:-23px;width:6px;height:6px;border-radius:50%;
+  background:#f0c27a;box-shadow:0 0 0 4px rgba(240,194,122,.2),0 1px 2px rgba(0,0,0,.35);
+}
+.locator::after{
+  content:"";position:absolute;left:1px;top:-1px;width:28px;height:1px;
+  background:linear-gradient(90deg,rgba(251,247,236,.82),rgba(251,247,236,.3));
+  transform:rotate(-43deg);transform-origin:left center;
+}
+.scene-loading{
+  position:absolute;inset:0;z-index:5;display:grid;place-items:center;
+  background:linear-gradient(180deg,#f4f0e5,#e9e4d6);
+  color:var(--moss);font-size:11.5px;letter-spacing:.1em;
+}
+.fallback{
+  position:absolute;inset:0;z-index:6;display:grid;place-content:center;gap:9px;
+  padding:30px;text-align:center;background:linear-gradient(180deg,#f7f3e9,#e9e4d6);
+}
+.fallback .kicker{margin:0;color:var(--amber);font-size:10px;letter-spacing:.16em}
+.fallback h2{margin:0;font-family:var(--serif);font-size:20px;font-weight:600}
+.fallback p{margin:0;max-width:38ch;color:var(--moss);font-size:12px;line-height:1.65}
+.panel{
+  min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  border:1px solid var(--line);border-radius:22px;background:var(--panel);
+  box-shadow:0 22px 48px -40px rgba(21,35,29,.5);
+  scrollbar-width:thin;scrollbar-color:rgba(21,35,29,.28) transparent;
+}
+.panel::-webkit-scrollbar{width:7px}
+.panel::-webkit-scrollbar-thumb{background:rgba(21,35,29,.2);border-radius:99px}
+.section{padding:16px 18px}
+.section+.section{border-top:1px solid var(--line-soft)}
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px}
+.shead h2{margin:0;font-size:10.5px;letter-spacing:.14em;font-weight:600;color:var(--moss)}
+.snote{margin:0;font-size:10px;letter-spacing:.02em;color:var(--moss)}
+.macro-host{
+  position:relative;height:clamp(150px,20vh,204px);border-radius:14px;overflow:hidden;
+  border:1px solid rgba(21,35,29,.12);
+  background:radial-gradient(120% 120% at 72% 14%,#fcf9ef 0,#ece6d7 56%,#dad2bf 100%);
+}
+.macro-host canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.macro-msg{
+  position:absolute;inset:0;display:grid;place-items:center;padding:18px;text-align:center;
+  color:var(--moss);font-size:11.5px;line-height:1.6;background:rgba(243,239,229,.7);
+}
+.behaviour-name{
+  margin:0 0 5px;font-family:var(--serif);font-size:30px;line-height:1.08;
+  font-weight:600;letter-spacing:-.01em;
+}
+.behaviour-meta{margin:0;font-size:12px;color:var(--ink-2)}
+.visit{margin:0;color:var(--moss);font-size:10.5px}
+.history-list{list-style:none;margin:0;padding:0}
+.history-item{
+  display:grid;grid-template-columns:5px 44px minmax(0,1fr) auto;align-items:center;
+  gap:9px;padding:6px 0;border-bottom:1px solid var(--line-soft);font-size:12px;
+}
+.history-item:last-child{border-bottom:0}
+.history-dot{width:4px;height:4px;border-radius:50%;background:transparent}
+.history-item:last-child .history-dot{background:var(--amber)}
+.history-time{font-size:10.5px;color:var(--moss);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.history-mode{color:var(--ink-2)}
+.history-item:last-child .history-mode{color:var(--ink);font-weight:600}
+.history-bunch{font-size:10.5px;color:var(--moss);white-space:nowrap}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.controls button{
+  appearance:none;border:1px solid var(--line);border-radius:10px;
+  background:rgba(255,253,246,.4);color:var(--ink);min-height:40px;
+  padding:8px 10px;font-size:12.5px;font-weight:500;cursor:pointer;
+  transition:background .16s,border-color .16s,color .16s;
+}
+.controls button:hover{background:#fffdf6;border-color:rgba(21,35,29,.3)}
+.controls button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper-hi)}
+.controls button:last-child{color:var(--moss)}
+.controls button:last-child:hover{color:var(--ink)}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media (max-width:920px){
+  body{height:auto;min-height:100vh;min-height:100dvh;overflow:auto}
+  .app{height:auto;min-height:100vh;min-height:100dvh;padding:14px 14px 20px;gap:13px}
+  .stage{grid-template-columns:1fr;gap:13px}
+  .scene-host{flex:none;height:min(58vh,520px);min-height:340px}
+  .panel{overflow:visible}
+  .viewhint{display:none}
+}
+@media (max-width:540px){
+  .masthead{padding-bottom:10px}
+  .viewbar{flex-wrap:wrap}
+  .viewgroup{width:100%}
+  .viewgroup button{flex:1;padding:8px 5px;font-size:12px}
+  .scene-host{height:56vh;min-height:300px;border-radius:18px}
+  .macro-host{height:176px}
+  .behaviour-name{font-size:27px}
+}
+@media (max-height:700px) and (min-width:921px){
+  .macro-host{height:146px}
+  .section{padding:12px 16px}
+  .behaviour-name{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="masthead">
+    <h1>초파리 관찰실</h1>
+    <p class="sub">규칙 기반 시뮬레이션</p>
+  </header>
+
+  <main class="stage">
+    <section class="viewport" aria-label="관찰 장면">
+      <div class="viewbar">
+        <div class="viewgroup" role="group" aria-label="장면 시점">
+          <button type="button" data-view="overview" aria-pressed="false">주방 전체</button>
+          <button type="button" data-view="island" aria-pressed="true">회전대</button>
+          <button type="button" data-view="follow" aria-pressed="false">초파리 추적</button>
+        </div>
+        <p class="viewhint">드래그로 회전 · 휠로 확대</p>
+      </div>
+
+      <div class="scene-host" id="scene-host" tabindex="0" role="application"
+        aria-label="초파리 관찰 3D 장면. 방향키로 시점을 돌리고 더하기와 빼기로 확대할 수 있습니다.">
+        <div class="legend" id="legend" role="note" aria-label="초파리 위치 표식 범례">
+          <span class="legend-dot" aria-hidden="true"></span>초파리 위치
+        </div>
+        <div class="locator is-hidden" id="locator" aria-hidden="true"></div>
+        <div class="scene-loading" id="scene-loading">장면을 준비하는 중</div>
+        <div class="fallback" id="scene-fallback" hidden>
+          <p class="kicker">표시할 수 없음</p>
+          <h2>3D 장면을 열 수 없습니다</h2>
+          <p id="scene-fallback-detail">이 브라우저에서 WebGL을 사용할 수 없습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="관찰 정보와 제어">
+      <section class="section">
+        <div class="shead">
+          <h2>개체 확대</h2>
+          <p class="snote">확대 표시 · 실제 크기 아님</p>
+        </div>
+        <div class="macro-host" id="macro-host">
+          <div class="macro-msg" id="macro-fallback" hidden>확대 화면을 표시할 수 없습니다.</div>
+        </div>
+      </section>
+
+      <section class="section" aria-live="polite">
+        <div class="shead">
+          <h2>현재 행동</h2>
+          <p class="visit" id="visit-label">1번째 방문</p>
+        </div>
+        <p class="behaviour-name" id="behaviour-name">탐색</p>
+        <p class="behaviour-meta" id="bunch-label">바나나 송이 1</p>
+      </section>
+
+      <section class="section">
+        <div class="shead">
+          <h2>행동 기록</h2>
+          <p class="snote">최근 5회</p>
+        </div>
+        <ol class="history-list" id="history-list" aria-label="최근 행동 기록"></ol>
+      </section>
+
+      <section class="section">
+        <div class="shead"><h2>관찰 제어</h2></div>
+        <div class="controls">
+          <button type="button" id="pause-btn" aria-pressed="false">일시정지</button>
+          <button type="button" id="speed-btn" aria-pressed="false">속도 1×</button>
+          <button type="button" id="rotate-btn" aria-pressed="false">회전대 회전</button>
+          <button type="button" id="reset-btn">초기화</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="scene.js"></script>
+<script src="fly.js"></script>
+<script>
+(() => {
+  'use strict';
+  const MODE = {explore:'탐색',approach:'접근',land:'착지',feed:'섭식',groom:'몸단장',depart:'이탈'};
+  const VISIT = 18, VISITS = 5, CYCLE = VISIT * VISITS, MAX_HISTORY = 5, DPR_CAP = 1.6;
+  const byId = id => document.getElementById(id);
+  const host = byId('scene-host'), macroHost = byId('macro-host');
+  const loading = byId('scene-loading'), legend = byId('legend'), locator = byId('locator');
+  const behaviourName = byId('behaviour-name'), bunchLabel = byId('bunch-label');
+  const visitLabel = byId('visit-label'), historyList = byId('history-list');
+  const pauseBtn = byId('pause-btn'), speedBtn = byId('speed-btn');
+  const rotateBtn = byId('rotate-btn'), resetBtn = byId('reset-btn');
+  const viewButtons = Array.from(document.querySelectorAll('[data-view]'));
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  function sceneError(message) {
+    if (loading) loading.hidden = true;
+    if (legend) legend.hidden = true;
+    if (locator) locator.classList.add('is-hidden');
+    const box = byId('scene-fallback'), detail = byId('scene-fallback-detail');
+    if (detail) detail.textContent = message;
+    if (box) box.hidden = false;
+  }
+  function macroError(message) {
+    const box = byId('macro-fallback');
+    if (box) { box.textContent = message; box.hidden = false; }
+  }
+  function hasWebGL() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+    } catch (e) { return false; }
+  }
+
+  if (!window.THREE) {
+    sceneError('3D 라이브러리를 불러오지 못했습니다. vendor/three.min.js 파일을 확인해 주세요.');
+    macroError('확대 화면을 열 수 없습니다.');
+    return;
+  }
+  if (!hasWebGL()) {
+    sceneError('이 브라우저에서는 WebGL을 사용할 수 없습니다. 하드웨어 가속을 켜거나 다른 브라우저에서 열어 주세요.');
+    macroError('WebGL을 사용할 수 없어 확대 화면을 표시하지 못합니다.');
+    return;
+  }
+  if (typeof window.makeKitchen !== 'function' || typeof window.makeFly !== 'function' || typeof window.sampleFly !== 'function') {
+    sceneError('장면 파일을 불러오지 못했습니다. scene.js와 fly.js가 index.html 옆에 있는지 확인해 주세요.');
+    macroError('확대 화면을 열 수 없습니다.');
+    return;
+  }
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xe8e3d6);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 80);
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    host.appendChild(renderer.domElement);
+  } catch (err) {
+    sceneError('이 브라우저에서는 WebGL을 사용할 수 없습니다. 하드웨어 가속을 켜거나 다른 브라우저에서 열어 주세요.');
+    macroError('WebGL을 사용할 수 없어 확대 화면을 표시하지 못합니다.');
+    return;
+  }
+
+  let kitchen, worldFly, turntable, anchors;
+  try {
+    kitchen = window.makeKitchen(scene);
+    if (!kitchen || !kitchen.turntable || !Array.isArray(kitchen.anchors)) throw new Error('kitchen');
+    turntable = kitchen.turntable;
+    anchors = kitchen.anchors;
+    worldFly = window.makeFly();
+    if (!worldFly || !worldFly.root) throw new Error('fly');
+    worldFly.root.scale.setScalar(0.016);
+    worldFly.root.rotation.order = 'YXZ';
+    turntable.add(worldFly.root);
+  } catch (err) {
+    renderer.domElement.remove();
+    sceneError('장면을 구성하지 못했습니다. scene.js와 fly.js 파일을 확인해 주세요.');
+    macroError('장면 파일을 확인해 주세요.');
+    return;
+  }
+
+  let lightCount = 0;
+  scene.traverse(o => { if (o.isLight) lightCount++; });
+  if (lightCount === 0) {
+    scene.add(new THREE.HemisphereLight(0xf5f0e3, 0x3e473f, 0.95));
+    const key = new THREE.DirectionalLight(0xfff0d5, 1.8);
+    key.position.set(4, 6, 3);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -5;
+    key.shadow.camera.right = 5;
+    key.shadow.camera.top = 5;
+    key.shadow.camera.bottom = -5;
+    key.shadow.camera.near = 0.5;
+    key.shadow.camera.far = 22;
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xcedbd2, 0.55);
+    fill.position.set(-4, 3, -2);
+    scene.add(fill);
+  }
+
+  let macroRenderer = null, macroScene = null, macroCamera = null, macroFly = null;
+  try {
+    macroRenderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
+    macroRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
+    macroRenderer.outputColorSpace = THREE.SRGBColorSpace;
+    macroRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    macroRenderer.toneMappingExposure = 1.0;
+    macroRenderer.setClearAlpha(0);
+    macroHost.appendChild(macroRenderer.domElement);
+    macroScene = new THREE.Scene();
+    macroScene.add(new THREE.HemisphereLight(0xfff7e6, 0x5d6a5d, 1.15));
+    const key = new THREE.DirectionalLight(0xfff1d8, 2.2);
+    key.position.set(2.5, 3, 2);
+    macroScene.add(key);
+    const rim = new THREE.DirectionalLight(0xbdd1c4, 1.0);
+    rim.position.set(-2, 1.4, -2.4);
+    macroScene.add(rim);
+    macroFly = window.makeFly();
+    if (!macroFly || !macroFly.root) throw new Error('fly');
+    macroScene.add(macroFly.root);
+    macroCamera = new THREE.PerspectiveCamera(32, 1, 0.01, 100);
+  } catch (err) {
+    if (macroRenderer && macroRenderer.domElement.parentNode) macroRenderer.domElement.remove();
+    macroRenderer = macroScene = macroCamera = macroFly = null;
+    macroError('확대 화면을 열 수 없습니다.');
+  }
+
+  const VIEWS = {
+    overview:{az:0.82, pol:1.16, dist:5.4, target:new THREE.Vector3(0, 1.35, 0)},
+    island:{az:0.76, pol:1.12, dist:3.25, target:new THREE.Vector3(0, 1.55, 0)},
+    follow:{az:0.9, pol:1.18, dist:0.12, target:new THREE.Vector3(0, 1.55, 0)}
+  };
+  const cam = {az:VIEWS.island.az, pol:VIEWS.island.pol, dist:VIEWS.island.dist, target:VIEWS.island.target.clone()};
+  const goal = {az:cam.az, pol:cam.pol, dist:cam.dist, target:cam.target.clone()};
+  let currentView = 'island';
+  let paused = false, speed = 1, rotating = false, simT = 0;
+  let lastKey = '', history = [], lastNow = performance.now(), firstFrame = true;
+  const flyWorld = new THREE.Vector3(), tmpProject = new THREE.Vector3(), tmpView = new THREE.Vector3();
+
+  function setView(name, snap) {
+    const view = VIEWS[name];
+    if (!view) return;
+    currentView = name;
+    viewButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+    goal.az = view.az;
+    goal.pol = view.pol;
+    goal.dist = view.dist;
+    if (view.target) goal.target.copy(view.target);
+    if (name === 'follow') {
+      scene.updateMatrixWorld(true);
+      worldFly.root.getWorldPosition(flyWorld);
+      goal.target.set(flyWorld.x, flyWorld.y + 0.009, flyWorld.z);
+    }
+    if (snap) {
+      cam.az = goal.az;
+      cam.pol = goal.pol;
+      cam.dist = goal.dist;
+      cam.target.copy(goal.target);
+    }
+  }
+
+  function updateCamera(dt) {
+    scene.updateMatrixWorld(true);
+    worldFly.root.getWorldPosition(flyWorld);
+    if (currentView === 'follow') {
+      goal.target.set(flyWorld.x, flyWorld.y + 0.009, flyWorld.z);
+    }
+    const step = Math.max(dt, 0.001);
+    const k = 1 - Math.exp(-step * 9);
+    cam.az += (goal.az - cam.az) * k;
+    cam.pol += (goal.pol - cam.pol) * k;
+    cam.dist += (goal.dist - cam.dist) * k;
+    cam.target.lerp(goal.target, currentView === 'follow' ? 1 - Math.exp(-step * 18) : k);
+    const sp = Math.sin(cam.pol);
+    camera.position.set(
+      cam.target.x + cam.dist * sp * Math.cos(cam.az),
+      cam.target.y + cam.dist * Math.cos(cam.pol),
+      cam.target.z + cam.dist * sp * Math.sin(cam.az)
+    );
+    camera.lookAt(cam.target);
+    camera.updateMatrixWorld();
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+  }
+
+  function updateLocator() {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    tmpProject.set(flyWorld.x, flyWorld.y + 0.009, flyWorld.z);
+    tmpView.copy(tmpProject).applyMatrix4(camera.matrixWorldInverse);
+    if (tmpView.z > -camera.near) { locator.classList.add('is-hidden'); return; }
+    tmpProject.project(camera);
+    if (tmpProject.z < -1 || tmpProject.z > 1 || Math.abs(tmpProject.x) > 1.08 || Math.abs(tmpProject.y) > 1.08) {
+      locator.classList.add('is-hidden');
+      return;
+    }
+    const x = (tmpProject.x * 0.5 + 0.5) * w;
+    const y = (-tmpProject.y * 0.5 + 0.5) * h;
+    locator.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    locator.classList.remove('is-hidden');
+  }
+
+  function formatClock(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+  }
+
+  function addHistory(mode, target, time) {
+    history.push({mode, target, time});
+    if (history.length > MAX_HISTORY) history.shift();
+    const frag = document.createDocumentFragment();
+    for (const item of history) {
+      const li = document.createElement('li');
+      li.className = 'history-item';
+      const dot = document.createElement('span');
+      dot.className = 'history-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const t = document.createElement('span');
+      t.className = 'history-time';
+      t.textContent = formatClock(item.time);
+      const m = document.createElement('span');
+      m.className = 'history-mode';
+      m.textContent = MODE[item.mode] || '탐색';
+      const b = document.createElement('span');
+      b.className = 'history-bunch';
+      b.textContent = (item.target + 1) + '번 송이';
+      li.append(dot, t, m, b);
+      frag.appendChild(li);
+    }
+    historyList.replaceChildren(frag);
+  }
+
+  function setBehaviour(mode, target, visit) {
+    const name = MODE[mode] || '탐색';
+    if (behaviourName.textContent !== name) behaviourName.textContent = name;
+    const bunch = '바나나 송이 ' + (target + 1);
+    if (bunchLabel.textContent !== bunch) bunchLabel.textContent = bunch;
+    const visitText = visit + '번째 방문';
+    if (visitLabel.textContent !== visitText) visitLabel.textContent = visitText;
+  }
+
+  function applySample(time) {
+    const t = ((time % CYCLE) + CYCLE) % CYCLE;
+    let sample;
+    try { sample = window.sampleFly(t, anchors); } catch (err) { return; }
+    if (!sample || !sample.position) return;
+    const mode = MODE[sample.mode] ? sample.mode : 'explore';
+    const target = Math.min(4, Math.max(0, Math.round(Number(sample.target) || 0)));
+    if (worldFly.pose) worldFly.pose(mode, t);
+    worldFly.root.position.set(sample.position.x, sample.position.y, sample.position.z);
+    worldFly.root.rotation.set(0, Number(sample.yaw) || 0, Number(sample.pitch) || 0, 'YXZ');
+    if (macroFly && macroFly.pose) macroFly.pose(mode, t);
+    const visit = Math.floor(t / VISIT) + 1;
+    const key = visit + '|' + mode + '|' + target;
+    if (key !== lastKey) {
+      lastKey = key;
+      setBehaviour(mode, target, visit);
+      addHistory(mode, target, time);
+    }
+  }
+
+  function frameMacro() {
+    if (!macroCamera || !macroFly) return;
+    macroScene.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(macroFly.root);
+    const size = new THREE.Vector3(1, 1, 1), center = new THREE.Vector3();
+    if (!box.isEmpty()) { box.getSize(size); box.getCenter(center); }
+    const radius = Math.max(size.x, size.y, size.z) * 0.5 || 0.5;
+    const dir = new THREE.Vector3(1, 0.62, 1.15).normalize();
+    const dist = radius / Math.tan(THREE.MathUtils.degToRad(16)) * 1.18;
+    macroCamera.position.copy(center).addScaledVector(dir, dist);
+    macroCamera.near = Math.max(0.001, radius * 0.02);
+    macroCamera.far = Math.max(20, radius * 60);
+    macroCamera.lookAt(center);
+    macroCamera.updateProjectionMatrix();
+  }
+
+  let mainW = 0, mainH = 0;
+  function resizeMain() {
+    const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
+    if (w === mainW && h === mainH) return;
+    mainW = w; mainH = h;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  let macroW = 0, macroH = 0;
+  function resizeMacro() {
+    if (!macroRenderer || !macroCamera) return;
+    const w = Math.max(1, macroHost.clientWidth), h = Math.max(1, macroHost.clientHeight);
+    if (w === macroW && h === macroH) return;
+    macroW = w; macroH = h;
+    macroRenderer.setSize(w, h, false);
+    macroCamera.aspect = w / h;
+    macroCamera.updateProjectionMatrix();
+  }
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => { resizeMain(); resizeMacro(); });
+    ro.observe(host);
+    ro.observe(macroHost);
+  } else {
+    window.addEventListener('resize', () => { resizeMain(); resizeMacro(); });
+  }
+
+  function render() {
+    renderer.render(scene, camera);
+    if (macroRenderer && macroScene && macroCamera) macroRenderer.render(macroScene, macroCamera);
+    if (firstFrame) {
+      firstFrame = false;
+      if (loading) loading.hidden = true;
+    }
+  }
+
+  function resetSimulation() {
+    simT = 0;
+    history = [];
+    lastKey = '';
+    turntable.rotation.y = 0;
+    applySample(0);
+    updateCamera(1 / 60);
+    updateLocator();
+    render();
+  }
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    let dt = (now - lastNow) / 1000;
+    lastNow = now;
+    if (document.hidden) dt = 0;
+    dt = clamp(dt, 0, 0.05);
+    if (!paused) {
+      simT += dt * speed;
+      if (rotating) turntable.rotation.y += dt * 0.22;
+      applySample(simT);
+    }
+    updateCamera(dt);
+    updateLocator();
+    render();
+  }
+
+  pauseBtn.addEventListener('click', () => {
+    paused = !paused;
+    pauseBtn.setAttribute('aria-pressed', String(paused));
+    pauseBtn.textContent = paused ? '계속 재생' : '일시정지';
+    lastNow = performance.now();
+  });
+  speedBtn.addEventListener('click', () => {
+    speed = speed === 1 ? 2 : 1;
+    speedBtn.textContent = '속도 ' + speed + '×';
+    speedBtn.setAttribute('aria-pressed', String(speed === 2));
+  });
+  rotateBtn.addEventListener('click', () => {
+    rotating = !rotating;
+    rotateBtn.setAttribute('aria-pressed', String(rotating));
+  });
+  resetBtn.addEventListener('click', resetSimulation);
+  viewButtons.forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.view, false)));
+
+  const pointers = new Map();
+  let dragId = null, pinch = 0;
+  function pointerDistance() {
+    const pts = Array.from(pointers.values());
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+  host.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    host.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pointers.size === 1) dragId = e.pointerId;
+    if (pointers.size === 2) { dragId = null; pinch = pointerDistance(); }
+  });
+  host.addEventListener('pointermove', e => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    const px = p.x, py = p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pointers.size === 2) {
+      const d = pointerDistance();
+      if (pinch > 0 && d > 0) goal.dist = clamp(goal.dist * (pinch / d), 0.08, 14);
+      pinch = d;
+      return;
+    }
+    if (e.pointerId !== dragId) return;
+    goal.az -= (e.clientX - px) * 0.006;
+    goal.pol = clamp(goal.pol - (e.clientY - py) * 0.005, 0.25, 1.52);
+  });
+  function releasePointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) { dragId = null; pinch = 0; }
+    else if (pointers.size === 1) { dragId = Array.from(pointers.keys())[0]; pinch = 0; }
+  }
+  host.addEventListener('pointerup', releasePointer);
+  host.addEventListener('pointercancel', releasePointer);
+  host.addEventListener('wheel', e => {
+    e.preventDefault();
+    goal.dist = clamp(goal.dist * Math.exp(e.deltaY * 0.0012), 0.08, 14);
+  }, {passive:false});
+  host.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { goal.az += 0.08; e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { goal.az -= 0.08; e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { goal.pol = clamp(goal.pol - 0.06, 0.25, 1.52); e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { goal.pol = clamp(goal.pol + 0.06, 0.25, 1.52); e.preventDefault(); }
+    else if (e.key === '+' || e.key === '=' || e.key === 'PageUp') {
+      goal.dist = clamp(goal.dist * 0.88, 0.08, 14); e.preventDefault();
+    } else if (e.key === '-' || e.key === '_' || e.key === 'PageDown') {
+      goal.dist = clamp(goal.dist / 0.88, 0.08, 14); e.preventDefault();
+    }
+  });
+
+  applySample(0);
+  resizeMain();
+  resizeMacro();
+  frameMacro();
+  setView('island', true);
+  updateCamera(1 / 60);
+  updateLocator();
+  render();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
