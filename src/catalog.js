@@ -52,7 +52,10 @@ function filterExperiments(items, query = "", category = "all") {
   const normalizedQuery = query.trim().toLocaleLowerCase("ko-KR");
 
   return items.filter((experiment) => {
-    if (category !== "all" && experiment.category !== category) {
+    if (Boolean(experiment.archived) !== (category === "archive")) {
+      return false;
+    }
+    if (category !== "all" && category !== "archive" && experiment.category !== category) {
       return false;
     }
 

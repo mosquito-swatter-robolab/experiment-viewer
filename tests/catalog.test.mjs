@@ -71,6 +71,17 @@ test("published experiment data satisfies the catalog contract", () => {
   assert.equal(validateCatalog(globalThis.EXPERIMENTS).length >= 3, true);
 });
 
+test("previous recordings are accessible in the archive and hidden from active lists", () => {
+  const all = globalThis.EXPERIMENTS;
+  const archive = filterExperiments(all, "", "archive");
+  assert.deepEqual(archive.map(({ id }) => id), [
+    "bedroom-robot-vs-lure-410080", "racket-contact-410002", "racket-miss-410080",
+  ]);
+  assert.equal(filterExperiments(all, "", "all").some((entry) => entry.archived), false);
+  assert.equal(filterExperiments(all, "410080", "archive").length, 2);
+  assert.equal(filterExperiments(all, "", "contact").filter((entry) => entry.views?.length === 4).length, 2);
+});
+
 test("every local catalog video, alternate view, and evidence link is present", () => {
   for (const experiment of globalThis.EXPERIMENTS) {
     const paths = [experiment.video.src, ...(experiment.views ?? []).map((view) => view.src)];

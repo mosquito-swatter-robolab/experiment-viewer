@@ -70,8 +70,8 @@ function createCard(experiment, index) {
 
   const verdict = document.createElement("span");
   verdict.className = "card-verdict";
-  verdict.dataset.verdict = experiment.verdict;
-  verdict.setAttribute("aria-label", verdictNames[experiment.verdict] ?? experiment.verdict);
+  verdict.dataset.verdict = experiment.archived ? "evidence" : experiment.verdict;
+  verdict.setAttribute("aria-label", experiment.archived ? "보관 영상" : (verdictNames[experiment.verdict] ?? experiment.verdict));
 
   button.append(number, copy, verdict);
   item.append(button);
@@ -131,12 +131,13 @@ function renderSelected(updateUrl = true) {
   }
 
   state.selectedId = experiment.id;
-  elements.category.textContent = categoryNames[experiment.category] ?? experiment.category.toUpperCase();
+  elements.category.textContent = experiment.archived ? "ARCHIVED VIDEO" :
+    (categoryNames[experiment.category] ?? experiment.category.toUpperCase());
   elements.title.textContent = experiment.title;
-  elements.verdict.textContent = verdictNames[experiment.verdict] ?? experiment.verdict;
-  elements.verdict.dataset.verdict = experiment.verdict;
+  elements.verdict.textContent = experiment.archived ? "보관 영상" : (verdictNames[experiment.verdict] ?? experiment.verdict);
+  elements.verdict.dataset.verdict = experiment.archived ? "evidence" : experiment.verdict;
   elements.summary.textContent = experiment.summary;
-  elements.outcome.textContent = experiment.outcome;
+  elements.outcome.textContent = experiment.archiveNote ?? experiment.outcome;
   elements.seed.textContent = experiment.meta.seed;
   elements.condition.textContent = experiment.meta.condition;
   elements.tags.replaceChildren(...experiment.tags.map((tag) => {
@@ -255,15 +256,21 @@ elements.video.addEventListener("error", () => {
 
 window.addEventListener("popstate", () => {
   state.selectedId = new URLSearchParams(window.location.search).get("experiment");
+  const page = state.experiments.find((experiment) => experiment.id === state.selectedId);
+  if (page?.archived || state.category === "archive") {
+    state.query = "";
+    elements.search.value = "";
+    setCategory(page?.archived ? "archive" : "all");
+  }
   renderSelected(false);
 });
 
 async function start() {
   try {
     state.experiments = catalog.validateCatalog(globalThis.EXPERIMENTS);
-    state.filtered = [...state.experiments];
     state.selectedId = catalog.selectExperiment(state.experiments, state.selectedId)?.id ?? null;
-    renderList();
+    const selected = state.experiments.find((experiment) => experiment.id === state.selectedId);
+    setCategory(new URLSearchParams(window.location.search).has("experiment") && selected?.archived ? "archive" : "all");
     renderSelected();
     elements.status.textContent = `카탈로그 연결됨 · ${state.experiments.length}개 기록`;
   } catch (error) {
