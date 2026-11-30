@@ -12,7 +12,7 @@ h2{margin-top:2rem}code{background:#e8ebf1;padding:0 .25rem;word-break:break-all
 <body>
 <h1>발표 묶음: 초파리 모델 3편 근거</h1>
 <p><a href="../../index.html?category=present">← 발표 묶음으로 돌아가기</a> · 경로 기준: <code>C:/project/mosquito-swatter-sim</code> (읽기 전용 원본)</p>
-<div class="warn"><p>세 편 모두 시뮬레이션 기록입니다. 1번의 COME는 모델 상태 전환이고 섭취량이나 입끝 압축은 측정하지 않았습니다. 2~3번은 원하는 결과(먹이 접근·입끝 접촉)가 나오지 않은 사례입니다.</p></div>
+<div class="warn"><p>세 편 모두 시뮬레이션 기록입니다. 1번의 COME는 모델 상태 전환이고 섭취량이나 입끝 압축은 측정하지 않았습니다. 2~3번은 원하는 결과(먹이 접근·2 cm 이내 진입)가 나오지 않은 사례입니다.</p></div>
 
 <h2 id="e1">1. 공개 모델이 먹이에 접근해 섭식 상태로 전환</h2>
 <ul>
@@ -29,11 +29,11 @@ h2{margin-top:2rem}code{background:#e8ebf1;padding:0 .25rem;word-break:break-all
 <li>근거: <code>reports/radial-fixed-multiseed/s251-left.mp4</code>, <code>s251-left.json</code>, <code>s251-left.render.log</code></li>
 </ul>
 
-<h2 id="e3">3. 착륙했지만 입끝 미접촉</h2>
+<h2 id="e3">3. 착륙했지만 목표 과일 2 cm 미진입</h2>
 <ul>
-<li>실험 05의 selected_closed_loop를 실험 06에서 감속 재생, seed 0. 영상 0.46초.</li>
-<li>결과: 발은 사과를 짚었지만 왼쪽 입끝이 0.308 mm 모자랍니다. 시뮬레이션 최근접 4.6742초, 화면 자세는 4.6702초 표본.</li>
-<li>근거: <code>reports/bedroom-fruit-mouth-06-audit/closest_approach_slow.mp4</code>, 같은 폴더 <code>README.md</code>, <code>closest_event_contact_joints.csv</code>, <code>reports/bedroom-fruit-joints-05/selected_closed_loop/state_events.csv</code></li>
+<li>실험 18, 조건 PA, 뇌 시드 0, 반전배치, 8초 창. 영상은 4배 느리게(25프레임/초, 프레임 1장 = 시뮬레이션 0.01초) 재생하고, 자막은 같은 기록의 시각·상태·목표 중심 3차원 거리입니다.</li>
+<li>결과: 5.159초에 비행을 시작해 7.17초에 착륙(ATERRIZA)했고 이후 걸었지만 최소 거리는 2.3103 cm(7.1858초), 8초 종료 시 3.0282 cm로 2 cm 이내 진입은 없었습니다. 목표 중심까지의 거리이며 입끝 접촉은 이 실험의 판정이 아닙니다.</li>
+<li>근거: <code>reports/fruit-steering-18/PA_0_mirror/review.mp4</code>, 같은 폴더 <code>audit.json</code>(min_cm 2.3103, nearest_s 7.1858, final_cm 3.0282, entry_s null), <code>trajectory.csv</code>, <code>docs/experiment-records/fruit-steering-18.md</code></li>
 </ul>
 
 </body>
