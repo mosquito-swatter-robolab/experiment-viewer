@@ -28,12 +28,19 @@
           <p>동일한 조건에서 기록한 장면과 판정 근거를 함께 봅니다.</p>
         </div>
 
+        <button type="button" class="library-toggle" id="library-toggle" aria-expanded="false" aria-controls="library-panel">
+          <span class="library-toggle-icon" aria-hidden="true"></span>
+          <span id="library-toggle-label">실험 목록·필터 열기</span>
+        </button>
+
+        <div class="library-panel" id="library-panel">
         <div class="search-wrap">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.35-4.35m2.35-5.15a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/></svg>
           <input id="experiment-search" type="search" aria-label="실험 검색" placeholder="시드, 조건, 키워드 검색">
         </div>
 
         <div class="category-filter" aria-label="실험 분류">
+          <button type="button" data-category="present" aria-pressed="false">발표 묶음</button>
           <button type="button" data-category="all" aria-pressed="true">전체</button>
           <button type="button" data-category="bedroom" aria-pressed="false">침실 보호</button>
           <button type="button" data-category="contact" aria-pressed="false">접촉 검증</button>
@@ -46,6 +53,7 @@
         <div class="empty-state" id="empty-state" hidden>
           <strong>조건에 맞는 실험이 없습니다.</strong>
           <span>검색어 또는 분류를 바꿔 보세요.</span>
+        </div>
         </div>
       </aside>
 

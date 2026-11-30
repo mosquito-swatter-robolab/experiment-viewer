@@ -3,6 +3,9 @@ const catalog = globalThis.ExperimentCatalog;
 const elements = {
   search: document.querySelector("#experiment-search"),
   categoryButtons: [...document.querySelectorAll("[data-category]")],
+  library: document.querySelector(".library"),
+  libraryToggle: document.querySelector("#library-toggle"),
+  libraryToggleLabel: document.querySelector("#library-toggle-label"),
   list: document.querySelector("#experiment-list"),
   empty: document.querySelector("#empty-state"),
   count: document.querySelector("#result-count"),
@@ -195,11 +198,32 @@ elements.categoryButtons.forEach((button) => {
   button.addEventListener("click", () => setCategory(button.dataset.category));
 });
 
+function setLibraryOpen(open) {
+  elements.library.classList.toggle("is-open", open);
+  elements.libraryToggle.setAttribute("aria-expanded", String(open));
+  elements.libraryToggleLabel.textContent = open ? "실험 목록·필터 닫기" : "실험 목록·필터 열기";
+}
+
+elements.libraryToggle.addEventListener("click", () => {
+  setLibraryOpen(!elements.library.classList.contains("is-open"));
+});
+
+elements.library.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && elements.library.classList.contains("is-open")) {
+    setLibraryOpen(false);
+    elements.libraryToggle.focus();
+  }
+});
+
 elements.list.addEventListener("click", (event) => {
   const card = event.target.closest("[data-experiment-id]");
   if (!card) return;
   state.selectedId = card.dataset.experimentId;
   renderSelected();
+  if (window.matchMedia("(max-width: 900px)").matches) {
+    setLibraryOpen(false);
+    elements.video.scrollIntoView({ block: "start" });
+  }
 });
 
 elements.speedButtons.forEach((button) => {
@@ -270,7 +294,8 @@ async function start() {
     state.experiments = catalog.validateCatalog(globalThis.EXPERIMENTS);
     state.selectedId = catalog.selectExperiment(state.experiments, state.selectedId)?.id ?? null;
     const selected = state.experiments.find((experiment) => experiment.id === state.selectedId);
-    setCategory(new URLSearchParams(window.location.search).has("experiment") && selected?.archived ? "archive" : "all");
+    const params = new URLSearchParams(window.location.search);
+    setCategory(params.has("experiment") && selected?.archived ? "archive" : (params.get("category") === "present" ? "present" : "all"));
     renderSelected();
     elements.status.textContent = `카탈로그 연결됨 · ${state.experiments.length}개 기록`;
   } catch (error) {

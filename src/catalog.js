@@ -51,11 +51,13 @@ function validateCatalog(value) {
 function filterExperiments(items, query = "", category = "all") {
   const normalizedQuery = query.trim().toLocaleLowerCase("ko-KR");
 
-  return items.filter((experiment) => {
-    if (Boolean(experiment.archived) !== (category === "archive")) {
+  const matches = items.filter((experiment) => {
+    if (category === "present") {
+      if (experiment.archived || typeof experiment.presentation !== "number") return false;
+    } else if (Boolean(experiment.archived) !== (category === "archive")) {
       return false;
     }
-    if (category !== "all" && category !== "archive" && experiment.category !== category) {
+    if (category !== "all" && category !== "archive" && category !== "present" && experiment.category !== category) {
       return false;
     }
 
@@ -70,6 +72,8 @@ function filterExperiments(items, query = "", category = "all") {
 
     return normalizedQuery === "" || searchable.includes(normalizedQuery);
   });
+
+  return category === "present" ? matches.sort((x, y) => x.presentation - y.presentation) : matches;
 }
 
 function selectExperiment(items, id) {

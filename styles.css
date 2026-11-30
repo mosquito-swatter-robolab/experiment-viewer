@@ -118,6 +118,8 @@ video:focus-visible {
   min-width: 0;
 }
 
+.library-toggle { display: none; }
+
 .library {
   padding: clamp(28px, 4vw, 52px) clamp(20px, 2.6vw, 38px);
   border-right: 1px solid var(--line);
@@ -183,12 +185,9 @@ video:focus-visible {
 .category-filter {
   display: flex;
   gap: 6px;
+  flex-wrap: wrap;
   margin: 14px 0 24px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-
-.category-filter::-webkit-scrollbar { display: none; }
 
 .category-filter button,
 .speed-buttons button {
@@ -498,6 +497,8 @@ video:focus-visible {
 
   .library {
     padding: 28px 30px 20px;
+    max-height: 100%;
+    overflow-y: auto;
   }
 
   .library-heading h1 {
@@ -572,16 +573,53 @@ video:focus-visible {
   }
 }
 
+@media (min-width: 901px) {
+  .library {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+}
+
 @media (max-width: 900px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .library { border-right: 0; border-bottom: 1px solid var(--line); }
   .library-heading h1 br { display: none; }
-  .experiment-list {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(220px, 46vw);
-    grid-template-columns: none;
-    overflow-x: auto;
+  .library-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 20px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--muted-strong);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
   }
+  .library-toggle:focus-visible,
+  .category-filter button:focus-visible,
+  .experiment-card:focus-visible { outline: 3px solid rgba(168, 97, 11, 0.6); outline-offset: 2px; }
+  .library-toggle-icon,
+  .library-toggle-icon::before,
+  .library-toggle-icon::after {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    content: "";
+  }
+  .library-toggle-icon { position: relative; }
+  .library-toggle-icon::before { position: absolute; top: -6px; }
+  .library-toggle-icon::after { position: absolute; top: 6px; }
+  .library:not(.is-open) .library-panel { display: none; }
+  .experiment-list { grid-template-columns: minmax(0, 1fr); }
   .viewer { padding-top: 26px; }
 }
 
@@ -590,7 +628,6 @@ video:focus-visible {
   .sidebar-brand .archive-status { display: flex; }
   .library { padding-top: 28px; }
   .library-heading h1 { font-size: 30px; }
-  .experiment-list { grid-auto-columns: minmax(245px, 82vw); }
   .viewer { padding: 16px; }
   .stage { border-radius: 10px; }
   .playback-bar { flex-wrap: wrap; padding: 11px 0; }
