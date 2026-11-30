@@ -123,17 +123,6 @@ globalThis.EXPERIMENTS = [
     meta: { seed: "0", condition: "exp 05 selected_closed_loop / exp 06 slow replay" },
     tags: ["초파리", "발표", "실패", "착륙", "입끝", "미접촉"],
   },
-  {
-    id: "fly-present-contact-break-exp11",
-    title: "발 지지 중 입끝 압축 접촉 단절",
-    category: "fly",
-    summary: "발표 묶음에서 제외했습니다(재생 중 몸통이 뒤집힌 상태로 확인되어 원인 규명 전). 실험 11, pose08 seed 102, brain 0, env 0입니다. 영상 4.44 → 4.48 → 5.12초 구간을 확대창과 하단 그래프로 봅니다.",
-    outcome: "기록 법선력이 0.05679 → 0 → 0.03392(모델 단위)로 끊겼다 이어졌습니다. 공백의 간격 0.019924 µm는 화면에서 직접 보이지 않아 그래프로 읽으며, 지속적인 입끝 압축 접촉이 아닙니다.",
-    verdict: "failure",
-    video: { src: "assets/videos/fly-landed-pose08-s102-contact-break.mp4", type: "video/mp4" },
-    meta: { seed: "102", condition: "exp 11 pose08 / brain 0 / env 0" },
-    tags: ["초파리", "실패", "입끝 압축", "접촉 단절"],
-  },
 ];
 
 function archivedTrialViews(seed) {
