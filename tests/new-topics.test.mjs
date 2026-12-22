@@ -185,3 +185,14 @@ test("all category is sorted newest first by date", () => {
   const dates = filterExperiments(all, "", "all").map(({ date }) => date);
   assert.deepEqual(dates, [...dates].sort().reverse());
 });
+
+test("interactive room6 sensor page is bundled and linked from static evidence", () => {
+  const html = read("index.html");
+  assert.match(html, /assets\/room6-sensor\/index\.html/);
+  const page = read("assets/room6-sensor/index.html");
+  assert.match(page, /6 m 침실 센서/);
+  assert.match(page, /data-layout="opt4"/);
+  assert.match(page, /ctrl4_optical_retro_100hz_10ms/);
+  assert.match(page, /opt2_second_val/);
+  assert.match(page, /실제 카메라 제품 성능/);
+});
