@@ -16,6 +16,7 @@ const elements = {
   views: document.querySelector("#experiment-views"),
   evidence: document.querySelector("#experiment-evidence"),
   evidenceLink: document.querySelector("#experiment-evidence-link"),
+  links: document.querySelector("#experiment-links"),
   category: document.querySelector("#experiment-category"),
   title: document.querySelector("#experiment-title"),
   verdict: document.querySelector("#experiment-verdict"),
@@ -31,6 +32,7 @@ const categoryNames = {
   bedroom: "BEDROOM PROTECTION",
   contact: "CONTACT VALIDATION",
   fly: "FLY BEHAVIOUR",
+  room: "6M BEDROOM ENVIRONMENT",
 };
 
 const verdictNames = {
@@ -76,7 +78,17 @@ function createCard(experiment, index) {
   verdict.dataset.verdict = experiment.archived ? "evidence" : experiment.verdict;
   verdict.setAttribute("aria-label", experiment.archived ? "보관 영상" : (verdictNames[experiment.verdict] ?? experiment.verdict));
 
-  button.append(number, copy, verdict);
+  if (experiment.thumbnail) {
+    button.className = "experiment-card has-thumbnail";
+    const thumbnail = document.createElement("img");
+    thumbnail.className = "card-thumbnail";
+    thumbnail.src = experiment.thumbnail;
+    thumbnail.alt = "";
+    thumbnail.loading = "lazy";
+    button.append(number, thumbnail, copy, verdict);
+  } else {
+    button.append(number, copy, verdict);
+  }
   item.append(button);
   return item;
 }
@@ -109,7 +121,10 @@ function renderEmptySelection(updateUrl) {
   state.pendingSeek = null;
   elements.views.hidden = true;
   elements.evidence.hidden = true;
+  elements.links.hidden = true;
+  elements.links.replaceChildren();
   elements.video.removeAttribute("src");
+  elements.video.removeAttribute("poster");
   elements.video.load();
   elements.placeholder.hidden = false;
   elements.videoError.hidden = true;
@@ -165,6 +180,20 @@ function renderSelected(updateUrl = true) {
   if (experiment.evidence) {
     elements.evidenceLink.textContent = experiment.evidence.label;
     elements.evidenceLink.href = experiment.evidence.href;
+  }
+  const links = experiment.links ?? [];
+  elements.links.hidden = links.length === 0;
+  elements.links.replaceChildren(...links.map((link) => {
+    const anchor = document.createElement("a");
+    anchor.textContent = link.label;
+    anchor.href = link.href;
+    return anchor;
+  }));
+  const poster = experiment.video.poster ?? experiment.thumbnail;
+  if (poster) {
+    elements.video.poster = poster;
+  } else {
+    elements.video.removeAttribute("poster");
   }
   elements.video.src = experiment.video.src;
   elements.video.load();

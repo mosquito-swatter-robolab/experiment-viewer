@@ -40,6 +40,23 @@ function validateCatalog(value) {
       }
     }
 
+    if (experiment.thumbnail !== undefined && (typeof experiment.thumbnail !== "string" || experiment.thumbnail.trim() === "")) {
+      throw new TypeError(`experiments[${index}].thumbnail은 비어 있지 않은 문자열이어야 합니다.`);
+    }
+    if (experiment.video.poster !== undefined && (typeof experiment.video.poster !== "string" || experiment.video.poster.trim() === "")) {
+      throw new TypeError(`experiments[${index}].video.poster는 비어 있지 않은 문자열이어야 합니다.`);
+    }
+    if (experiment.links !== undefined) {
+      if (!Array.isArray(experiment.links)) {
+        throw new TypeError(`experiments[${index}].links는 배열이어야 합니다.`);
+      }
+      for (const link of experiment.links) {
+        if (!link || typeof link.label !== "string" || link.label.trim() === "" || typeof link.href !== "string" || link.href.trim() === "") {
+          throw new TypeError(`experiments[${index}].links 항목은 label과 href가 필요합니다.`);
+        }
+      }
+    }
+
     if (!Array.isArray(experiment.tags) || experiment.tags.some((tag) => typeof tag !== "string")) {
       throw new TypeError(`experiments[${index}].tags는 문자열 배열이어야 합니다.`);
     }

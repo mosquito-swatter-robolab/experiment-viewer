@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 m 침실 환경 G 배치 실제 재생 근거 (room-220)</title>
+<style>
+body{font:16px/1.7 system-ui,"Malgun Gothic",sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#1d2330;background:#f7f8fa}
+h1,h2,h3{line-height:1.35}table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:14px}
+th,td{border:1px solid #c9ced8;padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:#eef2f7}code{background:#e8ebf1;padding:0 .25rem;word-break:break-all}
+.warn{border-left:4px solid #b4580a;padding:.2rem 1rem;background:#fff4e6;margin:1rem 0}
+figure{margin:1.25rem 0;padding:1rem;border:1px solid #c9ced8;border-radius:8px;background:#fff}
+figure img{display:block;width:100%;height:auto;border-radius:5px}
+figcaption{margin-top:.5rem;color:#5b6673;font-size:13px}
+video{width:100%;max-width:40rem;display:block;border-radius:6px;background:#030506}
+.meta{color:#5b6673;font-size:14px}.nav a{margin-right:1rem}
+ul{padding-left:1.3rem}li{margin:.35rem 0}
+</style>
+</head>
+<body>
+<p class="nav"><a href="../../index.html?experiment=bedroom-6m-g-environment">← 뷰어 G 배치 항목으로 돌아가기</a><a href="../blender-bedroom/index.html">Blender 원본 영상·비교 근거</a><a href="../room-3d/index.html">6 m 방 3D로 보기 (Three.js)</a></p>
+<h1>6 m 침실 환경 · G 배치 실제 재생 (room-220)</h1>
+<div class="warn"><p><b>이 항목은 저장된 실제 MuJoCo room-220 G 배치 G-1x 재생(40.84초)만 바로 보여줍니다.</b> 혼합 방 소개·슬라이드 영상은 재생 경로에서 제거했습니다. 사방 후속형(<code>new-foot-goal</code> 등)과 섞지 않았고, 새 시뮬레이션은 실행하지 않았습니다.</p></div>
+
+<h2>영상: room-220 G-1x 실제 재생</h2>
+<figure>
+  <video controls playsinline preload="metadata" poster="../videos/bedroom-6m-g-replay-thumb.png" src="../videos/bedroom-6m-g-replay.mp4"></video>
+  <figcaption>room-220 G-1x 실제 재생 · 896×504 · 25 fps · 40.84 s · 1021프레임 · AV1 · 원본 프레임 썸네일</figcaption>
+</figure>
+<ul>
+<li><b>카메라</b>: 1x 고정 3인칭 조감(<code>camera_at(None)</code>: lookat <code>[0,0,0.67]</code>, distance <code>8.55</code>, azimuth <code>134°</code>, elevation <code>-49°</code>). 0.1x 클로즈업은 별도 소스 영상이며 이 항목에는 넣지 않았습니다.</li>
+<li><b>영상 구성</b>: <code>hold → single-left/right/pillow/overhead → simultaneous → staggered → limit/backoff</code>. 빨간 표시는 해당 물리 스텝에서 실제 접촉이 검출된 프레임입니다(검증: 접촉 강조 4프레임, <code>limit_*</code> 한계 시험). 선정 G의 2.5 ms 동시 시험은 접촉 0스텝으로 보고되었습니다.</li>
+<li><b>검증</b>: <code>av1</code> / <code>av01</code>, 896×504, 25 fps, 40.84 s, 1021프레임, 전체 디코딩 통과. 렌더러 <code>NVIDIA GeForce RTX 5050 Laptop GPU/PCIe/SSE2</code> (OpenGL 4.6.0 NVIDIA 621.47), 인코더 <code>av1_nvenc</code>, 디코더 <code>NVIDIA NVDEC CUDA</code>. 자료: <code>room-220/video/verification.json</code>, <code>G-1x.renderer.json</code>, <code>G-1x.nvenc.log</code>, <code>G-1x.csv</code>, <code>room-220/report.html</code>.</li>
+</ul>
+
+<h2>확인한 실제 장면과 G 배치</h2>
+<ul>
+<li>방: 실내 벽 경계 <code>±3.000 m</code> (6 m × 6 m), 바닥 상면 <code>0.000 m</code>, 천장 하단 <code>2.200 m</code>. G-1x에서는 내부를 보이게 벽·천장을 컷어웨이했고 충돌 형상은 계산에 유지했습니다.</li>
+<li>침대·침구·누운 사람·독립 로봇팔 네 대가 보입니다. 사람·침구·가구는 고정된 한 장면이며 네 팔은 같은 UR10e 관절·액추에이터·끝단을 쓰고 네 받침은 바닥에서 직접 시작합니다.</li>
+<li>근거: <code>room-220/report.html</code>, <code>room-220/selection.json</code> (<code>layout: G</code>), <code>room-220/video_replay.py</code>, <code>room-220/REPRODUCE.md</code>.</li>
+</ul>
+<table>
+<tr><th>팔</th><th>선정 받침 x/y/z (m)</th><th>설치 yaw (°)</th><th>역할</th></tr>
+<tr><td>left</td><td>-1.25 / -1.57 / 0.66</td><td>90.0</td><td>침대 왼쪽</td></tr>
+<tr><td>right</td><td>1.17 / 1.43 / 0.66</td><td>-100.0</td><td>침대 오른쪽</td></tr>
+<tr><td>pillow</td><td>1.02 / -1.55 / 0.82</td><td>85.0</td><td>베개/머리 방향</td></tr>
+<tr><td>overhead</td><td>0.95 / -0.30 / 1.30</td><td>90.0</td><td>상부(천장 아래)</td></tr>
+</table>
+<p class="meta">자료: <code>room-220/report.html</code> 선정 배치 표, <code>selection.json</code>, <code>scene_build.py</code>. 사방 후속형(<code>room-four-sides-*</code>, <code>new-foot-goal</code>)의 배치·목표·영상은 이 항목에 사용하지 않았습니다.</p>
+
+<h2>Blender 원본과 MuJoCo G 장면 대조 (동일 이식 아님)</h2>
+<p>Blender 원본 항목은 <code>bedroom-ikea-soldier-astra.blend</code> 기반의 6 m 통합 사본을 Cycles OptiX로 직접 렌더한 별개 영상입니다. 두 장면은 같은 6 m 방·2.2 m 천장을 기준으로 하지만 <b>모델·재질·침구·받침 배치·컷어웨이가 동일하게 이식되지 않았습니다.</b></p>
+<figure>
+  <img src="../blender-bedroom/compare-overview.png" alt="Blender 원본과 MuJoCo G-1x 방 전체 대표 프레임 비교">
+  <figcaption>대표 프레임 비교 1: Blender 원본(t=1.25 s) vs MuJoCo G-1x(hold, t=1 s). 가까운 시점의 대조이며 동일 시점은 아닙니다.</figcaption>
+</figure>
+<figure>
+  <img src="../blender-bedroom/compare-bedding.png" alt="Blender 원본 근접과 MuJoCo G-1x 침구 대표 프레임 비교">
+  <figcaption>대표 프레임 비교 2: Blender 원본 근접(t=10.5 s) vs MuJoCo G-1x(staggered, t=20 s). 침구·재질 차이를 대조하기 위한 대표 프레임입니다.</figcaption>
+</figure>
+<ul>
+<li><b>침구·재질</b>: Blender 원본은 이불 줄무늬·주름·두께(이불 메시 56,642 정점, 1500×2000 내장 텍스처), 베개, 침대 프레임, 군인·가구 텍스처와 벽/천장/바닥이 상세합니다. MuJoCo G-1x에서는 이불이 단순한 녹색 표면으로 보이고 줄무늬·주름·두께와 베개/프레임/군인·가구 재질 디테일이 Blender와 동일하게 옮겨지지 않았습니다.</li>
+<li><b>받침 배치</b>: Blender 원본(astra/room-three-91) 받침은 left <code>(-0.88,-1.75,0.325)</code>, right <code>(0.88,1.75,0.325)</code>, pillow <code>(0.80,-1.67,0.325)</code>, overhead <code>(0.95,-0.30,0.825)</code>이고, MuJoCo G는 위 표의 G 배치(left <code>-1.25,-1.57</code> 등)입니다. 세 받침 위치가 다릅니다.</li>
+<li><b>표시·조명</b>: MuJoCo G-1x는 벽/천장 컷어웨이와 검은 배경, 단순화된 재질이며, Blender 원본은 벽/천장이 있는 방과 스튜디오 배경·Cycles 조명입니다.</li>
+</ul>
+<p class="meta">상세 근거와 카메라·렌더 설정은 <a href="../blender-bedroom/index.html">Blender 원본 영상·비교 근거 페이지</a>에 있습니다.</p>
+
+<h2>브라우저 3D 보기 (Three.js)</h2>
+<p><a href="../room-3d/index.html">6 m 방 3D로 보기 (Three.js, 정적 페이지 실시간 WebGL)</a>는 <code>room-three-91/room-6m.html</code>을 그대로 복사해 뷰어 저장소에 포함한 것입니다. GitHub Pages에서 그대로 서빙되며 회전·확대·이동과 배치 확인을 지원합니다. 이 Three.js 장면은 <b>6 m 방 구조·가구·침대/받침 배치 가이드</b>까지이며 Blender 원본의 이불·군인·팔 디테일이나 MuJoCo G 물리 재생을 대신하지 않습니다.</p>
+
+<h2>남은 한계</h2>
+<ul>
+<li>사람·침구·가구는 고정 장면입니다. 동작 중 사람 이동, 침구 변형, 문 개방은 이 기록에 없습니다.</li>
+<li>G-1x의 접촉 4프레임은 <code>limit_*</code> 한계 시험 기록이며 실제 UR10e 제어·제동·현실 안전 검증이 아닙니다.</li>
+<li>영상은 저장된 기록의 재생이며 새 시뮬레이션을 실행하지 않았습니다. Blender 원본 영상과 3D 보기는 별도 항목·페이지로 분리했습니다.</li>
+</ul>
+</body>
+</html>

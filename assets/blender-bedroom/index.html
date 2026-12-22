@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 m 침실 Blender 원본 영상 근거 (이불·침구 디테일)</title>
+<style>
+body{font:16px/1.7 system-ui,"Malgun Gothic",sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#1d2330;background:#f7f8fa}
+h1,h2,h3{line-height:1.35}table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:14px}
+th,td{border:1px solid #c9ced8;padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:#eef2f7}code{background:#e8ebf1;padding:0 .25rem;word-break:break-all}
+.warn{border-left:4px solid #b4580a;padding:.2rem 1rem;background:#fff4e6;margin:1rem 0}
+figure{margin:1.25rem 0;padding:1rem;border:1px solid #c9ced8;border-radius:8px;background:#fff}
+figure img{display:block;width:100%;height:auto;border-radius:5px}
+figcaption{margin-top:.5rem;color:#5b6673;font-size:13px}
+video{width:100%;max-width:44rem;display:block;border-radius:6px;background:#030506}
+.meta{color:#5b6673;font-size:14px}.nav a{margin-right:1rem}
+ul{padding-left:1.3rem}li{margin:.35rem 0}
+</style>
+</head>
+<body>
+<p class="nav"><a href="../../index.html?experiment=bedroom-6m-blender-original">← 뷰어 Blender 원본 항목으로 돌아가기</a><a href="../bedroom-6m-g/index.html">MuJoCo G 배치 실제 재생 근거</a><a href="../room-3d/index.html">6 m 방 3D로 보기 (Three.js)</a></p>
+<h1>6 m 침실 Blender 원본 영상 근거 · 이불·침구 디테일</h1>
+<div class="warn"><p><b>이 영상은 Blender 원본 장면을 직접 렌더한 독립 영상입니다.</b> 슬라이드·타이틀 카드·그래프·PDF·MuJoCo 컷을 넣지 않았고, 인물·로봇팔 동작을 임의로 만들지 않았습니다. 실제 3D 카메라만 이동하며 방 전체에서 이불·침구 사선 근접 시점으로 자연스럽게 연결됩니다. 원본 <code>.blend</code> 파일은 읽기 전용으로 보존하고 임시 사본에서만 렌더했습니다.</p></div>
+
+<h2>영상: Blender 원본 3D 카메라 렌더</h2>
+<figure>
+  <video controls playsinline preload="metadata" poster="../videos/bedroom-6m-blender-thumb.png" src="../videos/bedroom-6m-blender-original.mp4"></video>
+  <figcaption>Blender 5.2.2 LTS · Cycles OptiX NVIDIA RTX 5050 Laptop GPU · 1280×720 · 24 fps · 11.5 s · 276프레임 · AV1 (av1_nvenc) · 32 samples + OptiX denoise</figcaption>
+</figure>
+
+<h2>실제 사용한 Blender 장면과 선택 이유</h2>
+<table>
+<tr><th>파일</th><th>확인 내용</th><th>사용 여부</th></tr>
+<tr><td><code>C:/project/blender-scenes/bedroom-astra-face-20261215/bedroom-ikea-soldier-astra.blend</code><br><span class="meta">SHA-256 4cf406349f90…</span></td><td>최종 Astra 얼굴·군복·이불을 포함한 34 MB 원본. 이불 <code>SLANHOSTMAL_duvet_cover</code> 56,642 정점·<code>SLANHOSTMAL_stripe_cover</code> 재질, 이불 이미지 내장(2 packed images).</td><td>원본 보존(읽기 전용). 6 m 통합 사본의 소스.</td></tr>
+<tr><td><code>C:/project/blender-scenes/room-three-91/bedroom-6m-astra-integrated.blend</code><br><span class="meta">SHA-256 7ea47754103b…</span></td><td>위 astra 원본을 소스로 한 6 m 통합 사본(<code>source_sha256</code> 일치). 기존 IKEA 침구·군인·독립 팔 4대·카메라를 보존하고 중복 바닥 제거, 러그 서쪽 이동, 남·북벽 85 mm 국부 여유를 적용. 이미지 91개 전부 내장(0 unpacked), 이불 56,642 정점·베개 8,850 정점·매트리스 59,522 정점, 받침 4개 확인.</td><td><b>임시 사본에서 이 영상 렌더에 사용.</b> 이불·침구 디테일과 6 m 방 텍스처가 모두 살아 있는 버전.</td></tr>
+<tr><td><code>bedroom-astra-face-20261215/handoff.blend</code><br><code>bedroom-mujoco-20261215/bedroom-ikea-soldier.blend</code><br><span class="meta">둘 다 SHA-256 b1cf7e9e8cf4…</span></td><td>인계 당시 보존 사본(950 오브젝트, 재질 53개, packed 이미지 2개). 최신 Astra 수정·6 m 통합 방 텍스처를 포함하지 않는 이전 버전.</td><td>확인만 하고 사용하지 않음(보존).</td></tr>
+</table>
+<p>선택 기준: 이불과 침구 디테일이 살아 있으면서 최신 Astra 얼굴·군인·독립 팔 4대·카메라를 보존한 <code>bedroom-6m-astra-integrated.blend</code>를 임시 사본으로 골랐습니다. 원본과 사본 SHA-256은 위와 같으며 원본 파일은 수정하지 않았습니다.</p>
+
+<h2>카메라 경로와 렌더 검증</h2>
+<ul>
+<li><b>실제 3D 이동</b>: 44 mm 고정 초점거리, 24 fps, 276프레임(11.5 s). Catmull-Rom 연속 카메라 이동으로 시작 조감(방 전체·네 팔·침대 상대 위치) → 침대 상부 → 이불 주름·두께·베개·침대 프레임이 선명한 사선 근접 시점으로 연결됩니다. 스틸 줌·슬라이드·타이틀 카드·그래프·MuJoCo 컷 없음.</li>
+<li><b>카메라 키(시간 s → 위치 m, 목표 m)</b>: 0.0 → (8.18,-9.57,7.11), (0,0.10,0.50) · 2.5 → (3.5,-5.0,6.0), (0,0.0,0.52) · 4.5 → (-1.5,-3.5,5.2), (0,-0.10,0.55) · 6.0 → (-1.5,-0.5,3.6), (0,-0.25,0.55) · 8.0 → (-1.5,1.4,2.2), (0,-0.25,0.55) · 10.0 → (-1.35,1.45,1.45), (0,-0.25,0.55) · 11.5 → (-1.52,1.18,1.58), (0,-0.33,0.52).</li>
+<li><b>GPU·인코딩</b>: Blender 5.2.2 LTS Cycles GPU OPTIX, <code>NVIDIA GeForce RTX 5050 Laptop GPU</code> 확인. ffmpeg <code>av1_nvenc</code>(NVENC 13.1, RTX 5050)로 처음부터 AV1 인코딩, 276프레임·11.5 s·1280×720·24 fps, 전체 디코딩 오류 0. 인코딩 로그: <code>ev_blender_task/logs/blender_encode_nvenc.log</code>.</li>
+<li><b>장면·품질 검사</b>: 91개 사용 이미지 모두 packed(누락 0), 276프레임 모두 정상(검정 프레임 없음; 샘플 평균 밝기 최소 137.5, 표준편차 최소 35.9), 카메라 경로와 팔·트랩 AABB 최소 거리 1.142 m(벽 막힘·관통 없음), 이불 관통·누락 텍스처·벽에 막힌 카메라·검은 프레임 육안 확인 없음. 이불 주름·두께, 베개, 침대 프레임이 근접 프레임에서 선명합니다.</li>
+<li><b>RAM 가드</b>: 렌더 시작 가용 3352 MiB, 실행 중 최소 1623 MiB, 종료 4468 MiB; 중단 임계 300 MiB 미달 없음(중단 없음). 렌더 로그: <code>ev_blender_task/logs/render_final.log</code>, <code>render_final.memory.json</code>.</li>
+<li><b>범위</b>: 새 물리·뇌·요격 실험은 실행하지 않았습니다. 인물·팔 동작은 원본 고정 자세 그대로이며 카메라만 이동했습니다.</li>
+</ul>
+
+<h2>대표 프레임</h2>
+<figure>
+  <img src="frame-overview.png" alt="Blender 원본 방 전체 대표 프레임 (t=1.25 s)">
+  <figcaption>대표 프레임 1: 방 전체·네 팔·침대 상대 위치 (t=1.25 s, 1280×720).</figcaption>
+</figure>
+<figure>
+  <img src="frame-bedding-closeup.png" alt="Blender 원본 이불·침구 근접 대표 프레임 (t=10.5 s)">
+  <figcaption>대표 프레임 2: 이불 주름·두께·베개·침대 프레임 사선 근접 (t=10.5 s, 1280×720).</figcaption>
+</figure>
+
+<h2>Blender vs MuJoCo G 장면 대조 (확인한 차이·누락)</h2>
+<figure>
+  <img src="compare-overview.png" alt="Blender 원본과 MuJoCo G-1x 방 전체 대표 프레임 비교">
+  <figcaption>방 전체 대표 프레임 비교: Blender 원본(t=1.25 s) vs MuJoCo room-220 G-1x(hold, t=1 s). 가까운 시점의 대조이며 동일 시점은 아닙니다.</figcaption>
+</figure>
+<figure>
+  <img src="compare-bedding.png" alt="Blender 원본 근접과 MuJoCo G-1x 침구 대표 프레임 비교">
+  <figcaption>침구·재질 대표 프레임 비교: Blender 원본 근접(t=10.5 s) vs MuJoCo G-1x(staggered, t=20 s).</figcaption>
+</figure>
+<ul>
+<li><b>침구·재질 누락/단순화</b>: Blender 원본의 이불 줄무늬·주름·두께(56,642 정점, 1500×2000 내장 텍스처), 베개, 침대 프레임, 군인·군복·장비, 방 가구 텍스처·조명이 MuJoCo G-1x에 동일하게 옮겨지지 않았습니다. MuJoCo G-1x에서는 이불이 단순한 녹색 표면으로 보이고 줄무늬·주름·두께와 세부 재질이 단순화되어 있습니다.</li>
+<li><b>받침 배치 차이</b>: Blender 원본(astra/room-three-91)은 left <code>(-0.88,-1.75,0.325)</code>, right <code>(0.88,1.75,0.325)</code>, pillow <code>(0.80,-1.67,0.325)</code>, overhead <code>(0.95,-0.30,0.825)</code>; MuJoCo room-220 G는 left <code>(-1.25,-1.57,0.66)</code>, right <code>(1.17,1.43,0.66)</code>, pillow <code>(1.02,-1.55,0.82)</code>, overhead <code>(0.95,-0.30,1.30)</code>. 따라서 Blender 원본 영상은 G 배치 재생이 아니라 <b>원본 장면</b>입니다.</li>
+<li><b>표시·버전 차이</b>: MuJoCo G-1x는 벽/천장 컷어웨이·검은 배경·G 배치 2.2 m 천장/벽 보정 장면이고, Blender 원본은 벽/천장·스튜디오 배경이 있는 6 m 통합 사본입니다. 두 장면이 동일하게 이식됐다고 보지 않습니다.</li>
+</ul>
+
+<h2>브라우저 3D 보기 (Three.js)</h2>
+<p><a href="../room-3d/index.html">6 m 방 3D로 보기 (Three.js)</a>는 <code>room-three-91/room-6m.html</code>을 실험 뷰어 저장소 <code>assets/room-3d/</code>에 복사한 오프라인 self-contained 정적 페이지입니다. GitHub Pages에서 그대로 서빙되며 브라우저에서 실시간 WebGL로 회전·확대·이동·배치 확인이 됩니다. 이 Three.js 장면은 6 m 방 구조·가구·배치 가이드까지이며, Blender 원본의 이불·군인·팔 디테일이나 Cycles 재질·MuJoCo 물리 재생은 포함하지 않습니다.</p>
+
+<h2>한계</h2>
+<ul>
+<li>이 영상은 원본 Blender 장면의 시각적 렌더이며 MuJoCo G 배치의 물리 재생이나 동일 이식 증거가 아닙니다. 받침 배치·침구·재질 차이는 위에 적은 그대로입니다.</li>
+<li>인물·로봇팔은 고정 자세이며 동작·상호작용·물리 검증은 없습니다. 원본 파일은 읽기 전용으로 보존했습니다.</li>
+<li>Three.js 3D 보기는 방 구조·가구·배치 가이드용이며 상세 침구/군인/팔 모델은 포함하지 않습니다.</li>
+</ul>
+</body>
+</html>

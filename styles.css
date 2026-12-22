@@ -152,6 +152,12 @@ video:focus-visible {
   font-size: 14px;
 }
 
+.library-quick-links a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 .search-wrap {
   position: relative;
   margin-top: 34px;
@@ -239,6 +245,20 @@ video:focus-visible {
 .experiment-card[aria-current="true"] {
   border-color: var(--line-strong);
   background: var(--panel-raised);
+}
+
+.experiment-card.has-thumbnail {
+  grid-template-columns: auto 68px 1fr auto;
+}
+
+.card-thumbnail {
+  width: 68px;
+  height: 38px;
+  display: block;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #030506;
 }
 
 .card-index {
@@ -465,6 +485,47 @@ video:focus-visible {
   font-size: 11px;
 }
 
+.static-evidence {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.static-evidence .eyebrow { margin-bottom: 8px; }
+.static-evidence-note {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.static-evidence-link {
+  display: block;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+.static-evidence-link:hover { border-color: var(--line-strong); }
+.static-evidence-link strong,
+.static-evidence-link span { display: block; }
+.static-evidence-link strong { font-size: 13px; }
+.static-evidence-link span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+.detail-links a { color: var(--evidence); font-weight: 600; text-underline-offset: 3px; }
+
 .footer {
   min-height: 52px;
   display: flex;
@@ -620,6 +681,8 @@ video:focus-visible {
   .library-toggle-icon::after { position: absolute; top: 6px; }
   .library:not(.is-open) .library-panel { display: none; }
   .experiment-list { grid-template-columns: minmax(0, 1fr); }
+  .experiment-card.has-thumbnail { grid-template-columns: auto 56px 1fr auto; }
+  .card-thumbnail { width: 56px; height: 32px; }
   .viewer { padding-top: 26px; }
 }
 

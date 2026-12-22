@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초파리 뇌 단독 신호 실험 결과·근거 (정적 그래프·수치)</title>
+<style>
+body{font:16px/1.7 system-ui,"Malgun Gothic",sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#1d2330;background:#f7f8fa}
+h1,h2,h3{line-height:1.35}table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:14px}
+th,td{border:1px solid #c9ced8;padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:#eef2f7}code{background:#e8ebf1;padding:0 .25rem;word-break:break-all}
+.warn{border-left:4px solid #b4580a;padding:.2rem 1rem;background:#fff4e6;margin:1rem 0}
+.bad{border-left:4px solid #b23d35;padding:.2rem 1rem;background:#fff0ee;margin:1rem 0}
+.note{border-left:4px solid #176c9a;padding:.2rem 1rem;background:#eef6fb;margin:1rem 0}
+figure{margin:1.25rem 0;padding:1rem;border:1px solid #c9ced8;border-radius:8px;background:#fff}
+figure img{display:block;width:100%;height:auto;border-radius:5px}
+figcaption{margin-top:.5rem;color:#5b6673;font-size:13px}
+.meta{color:#5b6673;font-size:14px}.nav a{margin-right:1rem}
+ul{padding-left:1.3rem}li{margin:.35rem 0}
+</style>
+</head>
+<body>
+<p class="nav"><a href="../../index.html">← 실험 뷰어로 돌아가기</a><a href="../room-3d/index.html">6 m 방 3D로 보기 (Three.js)</a></p>
+<h1>초파리 뇌 단독(Brain-Only) 신호 실험 결과·근거</h1>
+<div class="warn"><p><b>이 페이지는 영상이 아니라 정적 그래프·수치 근거입니다.</b> 뇌 단독 신호 시험에는 실제 대응 영상이 없어 실험 뷰어의 플레이어 카드로 넣지 않았습니다. 저장된 시드별 실제 시험 CSV/JSON에서 수치를 읽어 정적 그래프로 표시하며, 실제 초파리 행동이나 MuJoCo 비행·회피 행동을 합성하지 않았습니다.</p></div>
+<p>모형: 순수 MaleCNS LIF 스파이크 시뮬레이션 <code>BrainSim</code> (166,700 뉴런, 6,242,118 시냅스, <code>dt=1 ms</code>, 1.0 s, <code>tau=20 ms</code>, <code>threshold=200</code>, 불응기 2 ms). 뇌 단독 신호 시험에는 물리·RL 정책·외부 조향 보정이 없습니다. 원본 해시: <code>brain.npz 08d579e6…</code>, <code>neurons.parquet af717327…</code>, <code>sim_brain.py 85cdfdaa…</code>.</p>
+
+<h2 id="odor">실험 A: 냄새 좌우 조향 — 원시 조향 미통과</h2>
+<figure>
+  <img src="odor-steering.png" alt="초기 5시드 보정 신호와 미사용 5시드 원시 판정 정적 막대 그래프">
+  <figcaption>정적 그래프 1. 초기 5시드(0–4) 대칭 기준선 보정 신호와 미사용 5시드(5–9) 원시 출력 판정. DNp09=0 Hz, ALPN+Kenyon_Cell 80ms mean LI.</figcaption>
+</figure>
+
+<h3>초기 5시드(0–4) 보정 신호 — 조건부 통과</h3>
+<p><code>symmetric 50/50</code> 평균 원시 편향 <code>+0.0643</code>을 차감하는 기준선 보정을 적용하면 left <code>+0.072</code>, symmetric <code>0.000</code>, right <code>-0.038</code>로 <code>5/5</code> 시드 순위 분리(<code>Left &gt; Sym &gt; Right</code>)가 나타납니다. 이는 <b>초기 보정 신호의 조건부 통과</b>이며 원시 출력의 통과가 아닙니다.</p>
+<table>
+<tr><th>조건 (ORN L/R Hz)</th><th>원시 LI mean (0–4)</th><th>보정 후 LI mean</th><th>판정</th></tr>
+<tr><td>left_bias (80/20)</td><td>+0.137</td><td>+0.072</td><td>5/5 &gt; 0</td></tr>
+<tr><td>symmetric (50/50)</td><td>+0.064</td><td>0.000</td><td>기준선</td></tr>
+<tr><td>right_bias (20/80)</td><td>+0.027</td><td>-0.038</td><td>보정 후 5/5 &lt; 0</td></tr>
+</table>
+<p class="meta">자료: <code>flybody_brain_only_signals_20261210/odor_trials.csv</code>, <code>odor_summary.json</code>, <code>report.md</code>.</p>
+
+<h3>미사용 5시드(5–9) 원시 출력 — 불합격(FAIL)</h3>
+<p>고정 보정 없이 원시 <code>ALPN+Kenyon_Cell 80ms mean LI</code>를 그대로 판정하면, left_bias_100은 <code>5/5</code> 양수(통과)와 blank <code>0</code>은 통과하지만 right_bias_100은 <code>0/5</code> 음수(모두 <code>+0.0219..+0.0248</code>)이고 symmetric_100은 <code>5/5</code> 양수(<code>+0.0615..+0.0672</code>) 오조향입니다. 50% 강도에서도 고정 보정값을 빼면 right_bias_50이 양수(<code>+0.0287</code>)로 남습니다. DNa02는 우측 침묵으로 정규화 LI가 포화되고 DNa01은 극저발화로 방향 지표에 부적합합니다. <b>원시 냄새 조향은 불합격</b>입니다.</p>
+<p class="meta">자료: <code>flybody_brain_only_raw_reval_20261211/REPORT.md</code>, <code>odor_trials_new_seeds.csv</code>, <code>reval_summary.json</code>.</p>
+
+<figure>
+  <img src="weak-paired-readout.png" alt="약한 입력 짝 비교와 고정 판독기 25/25 중립 정적 그래프">
+  <figcaption>정적 그래프 2. 약한 물리 입력 짝 순서 2/5, 강한 대조 5/5, 고정 중립 우선 판독기 25/25 중립, 물리 냄새 입력 범위와 판독기 학습 분포 불일치.</figcaption>
+</figure>
+
+<h3>약한 물리 입력 짝 비교와 고정 판독기</h3>
+<p><code>flybody_weak_phys_paired_20261211</code> 미사용 시드 25–29, 5조건 × 5시드 = 25시행(CRN 짝 비교). 약한 차이(±0.2353 Hz)의 <code>weak_left &gt; weak_right</code> 짝 순서는 <b>2/5</b>(시드 27·28만 통과), 같은 평균의 강한 양성 대조(±30 Hz)는 <b>5/5</b>입니다. 고정 중립 우선 판독기(<code>neutral_first_readout.json</code>, SHA <code>bf8d56b1…</code>)는 25시행 모두 <code>neutral</code>(<b>25/25 중립</b>)로, 단일 시행 방향·중립 판별이 불가합니다.</p>
+<p>물리 냄새 입력 범위 감사(<code>flybody_odor_field_audit_20261211</code>): 단일 등방성 지수원에서 per-ORN 비율 상한 <code>1.005013</code>, 절대 차이 상한 <code>0.598503 Hz</code>. MuJoCo 15블록 active의 <code>mean_hz</code>는 <code>32.1088..66.5687 Hz</code>, <code>signed_diff</code>는 <code>-0.2367..+0.2353 Hz</code>로, 판독기 개발·평가 분포(per-ORN 비율 4.0, 절대 차이 30/60 Hz)와 불일치합니다. 이 감사는 입력 지원 범위 불일치를 보여줄 뿐 모든 현실 냄새장이나 판독기 원시 분해능으로 일반화하지 않습니다.</p>
+
+<div class="bad"><p><b>폐루프 15블록 중립 · 원시 조향 미통과.</b> 별도로 수행된 MuJoCo 5조건 15블록 폐루프 시험도 <b>15개 블록 모두 중립</b>이어서 자율 조향이 입증되지 않았습니다(근거: <code>flybody_odor_field_audit_20261211/stage2_15block_reagg.csv</code>; <code>stage2_mujoco_trials.csv</code>의 15블록 판독 출력 전부 <code>neutral</code>, 최종 raw yaw <code>-0.006721 → -0.017023 → -0.023455 rad</code>). 원시 냄새 조향 불합격과 폐루프 15블록 중립으로 로봇팔 전환은 보류 상태입니다.</p></div>
+<p class="meta">자료: <code>flybody_weak_phys_paired_20261211/weak_phys_paired_summary.csv</code>, <code>weak_phys_paired_trials.csv</code>, <code>WEAK_PHYS_PAIRED_REPORT.md</code>; <code>flybody_odor_field_audit_20261211/ODOR_FIELD_AUDIT_REPORT.md</code>, <code>odor_field_audit_summary.json</code>, <code>stage2_15block_reagg.csv</code>; <code>flybody_mujoco_stage2_20261211/STAGE2_CLOSED_LOOP_REPORT.md</code>.</p>
+
+<h2 id="looming">실험 B: 포식자 접근 회피 신호 (LPLC2 → Giant Fiber → TTMn) — 신경 반응</h2>
+<figure>
+  <img src="looming-gf-ttmn.png" alt="GF와 TTMn 검출률 및 첫 반응 지연 정적 그래프">
+  <figcaption>정적 그래프 3. 무자극 0/5 vs 접근 자극 5/5 검출, GF 동측 선행, TTMn 우측 우세. 이는 행동 이전(pre-behavioral) 신경 반응 그래프입니다.</figcaption>
+</figure>
+<p>0–200 ms 무자극, 200–1000 ms LPLC2 선형 램프(<code>0→350 Hz</code> 기준, <code>0→175 Hz</code> 50%). <code>DNp09=0 Hz</code>. 무자극 <code>loom_off</code>는 GF 4/50ms 검출 <code>0/5</code>, TTMn 검출 <code>0/5</code>, 0–200 ms 기준선 스파이크 0. 좌측·우측·양측 100% 조건과 시드 5–9의 100%/50% 조건 모두 GF <code>5/5</code>, TTMn <code>5/5</code> 검출입니다. GF는 동측이 먼저 반응하고(left <code>17.6 vs 32.6 ms</code>, right <code>17.2 vs 26.2 ms</code>), TTMn은 모든 조건에서 우측이 더 빠르고 많이 발화합니다(<code>TTMn_R &gt; TTMn_L</code>). 따라서 TTMn은 <b>방향 벡터가 아니라 이진 회피 개시 트리거</b>로만 유효하며, GF 초기 지연차 또는 시각 입력 보조가 방향 추론에 필요합니다.</p>
+<p class="meta">자료: <code>flybody_brain_only_signals_20261210/looming_trials.csv</code>, <code>looming_summary.json</code>, <code>report.md</code>; <code>flybody_brain_only_raw_reval_20261211/looming_trials_new_seeds.csv</code>, <code>REPORT.md</code>.</p>
+
+<h2>구분과 한계</h2>
+<div class="bad"><p><b>회피 신경 반응 ≠ 실제 회피 행동.</b> GF·TTMn 검출은 행동 이전(pre-behavioral) 신경 반응이며, MuJoCo 물리·근육 힘-주파수 응답·고유감각·광학흐름·로봇팔 폐루프는 이 뇌 단독 검증에 없습니다. 실제 회피 행동이나 자율 착지를 합성·주장하지 않습니다.</p></div>
+<ul>
+<li>관절 고정, 외부 개입, 고정 개시 명령은 자율 착지·이륙 성공으로 표기하지 않습니다. 별도 뇌+몸 폐루프 실험 영상은 이 뇌 단독 신호 시험의 실제 영상이 아니므로 여기에 넣지 않았습니다.</li>
+<li>초기 보정 신호(0–4)와 미사용 시드 원시 판정(5–9), 약한 차이 짝 순서(2/5)와 강한 대조(5/5), 고정 판독기 25/25 중립을 서로 다른 판정으로 구분했습니다.</li>
+<li>원시 냄새 조향 불합격과 별도 MuJoCo 폐루프 15블록 중립(자율 조향 미입증)으로 로봇팔 전환은 보류 상태입니다. 이 페이지의 그래프는 로그 기반 정적 시각화이며 새 시뮬레이션을 실행하지 않았습니다.</li>
+<li>이 페이지에는 영상 플레이어가 없습니다. 정적 그래프 이미지는 저장된 CSV/JSON 수치로 생성한 PNG입니다.</li>
+</ul>
+<p class="meta">정적 그래프 생성: Python matplotlib, Malgun Gothic 글꼴. 영상 인코딩 없음. 원본 데이터 파일과 해시는 위 각 자료 경로와 SHA-256 접두어를 따릅니다.</p>
+</body>
+</html>

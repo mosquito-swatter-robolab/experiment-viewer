@@ -26,6 +26,7 @@
           <p class="eyebrow">MUJOCO RECORDS</p>
           <h1>실험을 골라<br>결과를 확인하세요</h1>
           <p>동일한 조건에서 기록한 장면과 판정 근거를 함께 봅니다.</p>
+          <p class="library-quick-links"><a href="assets/fly-brain-only/index.html">뇌 실험 결과·근거(정적 그래프)</a> · <a href="assets/room-3d/index.html">6 m 방 3D 보기</a></p>
         </div>
 
         <button type="button" class="library-toggle" id="library-toggle" aria-expanded="false" aria-controls="library-panel">
@@ -45,6 +46,7 @@
           <button type="button" data-category="bedroom" aria-pressed="false">침실 보호</button>
           <button type="button" data-category="contact" aria-pressed="false">접촉 검증</button>
           <button type="button" data-category="fly" aria-pressed="false">초파리</button>
+          <button type="button" data-category="room" aria-pressed="false">새 방 환경</button>
           <button type="button" data-category="archive" aria-pressed="false">아카이브</button>
         </div>
 
@@ -54,6 +56,23 @@
           <strong>조건에 맞는 실험이 없습니다.</strong>
           <span>검색어 또는 분류를 바꿔 보세요.</span>
         </div>
+
+        <section class="static-evidence" aria-labelledby="static-evidence-heading">
+          <p class="eyebrow" id="static-evidence-heading">VIDEO NOT INCLUDED · RESULTS ONLY</p>
+          <p class="static-evidence-note">뇌 단독 시험은 실제 대응 영상이 없어 플레이어 카드 대신 정적 그래프와 수치로 제공합니다.</p>
+          <a class="static-evidence-link" href="assets/fly-brain-only/index.html#odor">
+            <strong>초파리 뇌 단독 냄새 좌우 조향 결과</strong>
+            <span>정적 그래프·수치 · 원시 불합격 · 폐루프 15블록 중립</span>
+          </a>
+          <a class="static-evidence-link" href="assets/fly-brain-only/index.html#looming">
+            <strong>접근 자극 회피 GF·TTMn 신경 반응</strong>
+            <span>정적 그래프·수치 · 신경 반응이며 실제 회피 행동 아님</span>
+          </a>
+          <a class="static-evidence-link" href="assets/room-3d/index.html">
+            <strong>6 m 방 3D로 보기 (Three.js)</strong>
+            <span>정적 페이지 실시간 WebGL · 방 구조·가구·배치 가이드</span>
+          </a>
+        </section>
         </div>
       </aside>
 
@@ -92,6 +111,7 @@
 
           <p class="experiment-summary" id="experiment-summary"></p>
           <p id="experiment-evidence" hidden><a id="experiment-evidence-link"></a></p>
+          <p class="detail-links" id="experiment-links" hidden></p>
 
           <section class="outcome-card" aria-labelledby="outcome-heading">
             <p id="outcome-heading">관찰 결과</p>

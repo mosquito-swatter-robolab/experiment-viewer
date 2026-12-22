@@ -179,3 +179,47 @@ globalThis.EXPERIMENTS.push(...replayCases.map(({ seed, condition, detail, ...re
     tags: ["두 팔", "복원", "4시점"],
   };
 }));
+globalThis.EXPERIMENTS.push(
+  {
+    id: "bedroom-6m-g-environment",
+    title: "6 m 침실 환경 · G 배치 실제 재생 (room-220)",
+    category: "room",
+    summary: "저장된 실제 MuJoCo room-220 G 배치 재생입니다. 6 m 방, 천장 2.2 m, 침대·침구·누운 사람·독립 로봇팔 네 대가 보이며, 시작부터 40.84초 G-1x 영상을 바로 보여줍니다. 사방 후속형과 섞지 않고 새 시뮬레이션을 실행하지 않았습니다.",
+    outcome: "room-220 G-1x 실제 재생(40.84 s, AV1, 1021프레임)에서 네 독립 UR10e 팔과 고정 사람·침구·침대를 확인했습니다. G 배치 받침은 left/right/pillow/overhead이며, Blender 원본의 이불·침구 디테일과 장면 차이는 별도 Blender 원본 항목과 근거 페이지에서 대조합니다.",
+    verdict: "evidence",
+    video: {
+      src: "assets/videos/bedroom-6m-g-replay.mp4",
+      type: "video/mp4",
+      poster: "assets/videos/bedroom-6m-g-replay-thumb.png",
+    },
+    thumbnail: "assets/videos/bedroom-6m-g-replay-thumb.png",
+    links: [
+      { label: "브라우저에서 6 m 방 3D로 보기 (Three.js)", href: "assets/room-3d/index.html" },
+      { label: "Blender 원본 항목 보기", href: "index.html?experiment=bedroom-6m-blender-original" },
+    ],
+    evidence: { label: "G 배치·카메라·검증·한계·Blender 비교 열기", href: "assets/bedroom-6m-g/index.html" },
+    meta: { seed: "room-220 / layout G", condition: "6 m room / 2.2 m ceiling / 4 independent arms / MuJoCo G-1x" },
+    tags: ["침실", "새 환경", "6m 방", "천장 2.2m", "G 배치", "MuJoCo", "4팔", "실제 재생"],
+  },
+  {
+    id: "bedroom-6m-blender-original",
+    title: "6 m 침실 Blender 원본 · 이불·침구 디테일",
+    category: "room",
+    summary: "Blender 원본 장면(bedroom-ikea-soldier-astra.blend 기반 6 m 통합 사본)을 Cycles OptiX RTX 5050으로 직접 렌더한 독립 영상입니다. 실제 3D 카메라가 방 전체와 네 팔·침대 상대 위치에서 이불 주름·두께·베개·침대 프레임 사선 근접 시점으로 자연스럽게 이동합니다. 슬라이드·그래프·타이틀 카드·MuJoCo 컷·인물/팔 동작은 넣지 않았습니다.",
+    outcome: "Blender 원본의 이불(56,642 정점)·베개·침대 프레임·군인·방 가구 텍스처가 살아 있으며, MuJoCo G 장면과 침구·재질·받침 배치·컷어웨이 차이가 확인됩니다. 원본 파일은 읽기 전용으로 보존하고 임시 사본에서만 렌더했으며 새 물리·뇌·요격 실험은 실행하지 않았습니다.",
+    verdict: "evidence",
+    video: {
+      src: "assets/videos/bedroom-6m-blender-original.mp4",
+      type: "video/mp4",
+      poster: "assets/videos/bedroom-6m-blender-thumb.png",
+    },
+    thumbnail: "assets/videos/bedroom-6m-blender-thumb.png",
+    links: [
+      { label: "브라우저에서 6 m 방 3D로 보기 (Three.js)", href: "assets/room-3d/index.html" },
+      { label: "MuJoCo G 배치 재생 항목 보기", href: "index.html?experiment=bedroom-6m-g-environment" },
+    ],
+    evidence: { label: "사용한 Blender 원본·카메라·대표 프레임·MuJoCo 비교·한계 열기", href: "assets/blender-bedroom/index.html" },
+    meta: { seed: "astra 원본 / 6 m 통합 사본", condition: "Blender 5.2.2 Cycles OptiX / 3D 카메라 이동 / 원본 장면" },
+    tags: ["침실", "새 환경", "6m 방", "Blender", "이불", "침구", "Cycles", "원본"],
+  },
+);
