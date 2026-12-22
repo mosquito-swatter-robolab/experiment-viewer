@@ -22,7 +22,7 @@ ul{padding-left:1.3rem}li{margin:.35rem 0}
 <body>
 <p class="nav"><a href="../../index.html">← 실험 뷰어로 돌아가기</a><a href="../room-3d/index.html">6 m 방 3D로 보기 (Three.js)</a></p>
 <h1>초파리 뇌 단독(Brain-Only) 신호 실험 결과·근거</h1>
-<div class="warn"><p><b>이 페이지는 영상이 아니라 정적 그래프·수치 근거입니다.</b> 뇌 단독 신호 시험에는 실제 대응 영상이 없어 실험 뷰어의 플레이어 카드로 넣지 않았습니다. 저장된 시드별 실제 시험 CSV/JSON에서 수치를 읽어 정적 그래프로 표시하며, 실제 초파리 행동이나 MuJoCo 비행·회피 행동을 합성하지 않았습니다.</p></div>
+<div class="warn"><p><b>이 페이지는 정적 그래프·수치 근거와 별도 뇌+몸 폐루프 시험 영상 1개로 구성됩니다.</b> 뇌 단독 신호 시험 자체에는 대응하는 실제 영상이 없어 실험 뷰어의 플레이어 카드에서 제외하고 이 페이지에 정적 그래프와 수치로 정리했습니다. 아래 영상은 뇌와 몸을 함께 연결한 별도 시험의 실제 몸 움직임 기록입니다.</p></div>
 <p>모형: 순수 MaleCNS LIF 스파이크 시뮬레이션 <code>BrainSim</code> (166,700 뉴런, 6,242,118 시냅스, <code>dt=1 ms</code>, 1.0 s, <code>tau=20 ms</code>, <code>threshold=200</code>, 불응기 2 ms). 뇌 단독 신호 시험에는 물리·RL 정책·외부 조향 보정이 없습니다. 원본 해시: <code>brain.npz 08d579e6…</code>, <code>neurons.parquet af717327…</code>, <code>sim_brain.py 85cdfdaa…</code>.</p>
 
 <h2 id="odor">실험 A: 냄새 좌우 조향 — 원시 조향 미통과</h2>
@@ -64,6 +64,12 @@ ul{padding-left:1.3rem}li{margin:.35rem 0}
 </figure>
 <p>0–200 ms 무자극, 200–1000 ms LPLC2 선형 램프(<code>0→350 Hz</code> 기준, <code>0→175 Hz</code> 50%). <code>DNp09=0 Hz</code>. 무자극 <code>loom_off</code>는 GF 4/50ms 검출 <code>0/5</code>, TTMn 검출 <code>0/5</code>, 0–200 ms 기준선 스파이크 0. 좌측·우측·양측 100% 조건과 시드 5–9의 100%/50% 조건 모두 GF <code>5/5</code>, TTMn <code>5/5</code> 검출입니다. GF는 동측이 먼저 반응하고(left <code>17.6 vs 32.6 ms</code>, right <code>17.2 vs 26.2 ms</code>), TTMn은 모든 조건에서 우측이 더 빠르고 많이 발화합니다(<code>TTMn_R &gt; TTMn_L</code>). 따라서 TTMn은 <b>방향 벡터가 아니라 이진 회피 개시 트리거</b>로만 유효하며, GF 초기 지연차 또는 시각 입력 보조가 방향 추론에 필요합니다.</p>
 <p class="meta">자료: <code>flybody_brain_only_signals_20261210/looming_trials.csv</code>, <code>looming_summary.json</code>, <code>report.md</code>; <code>flybody_brain_only_raw_reval_20261211/looming_trials_new_seeds.csv</code>, <code>REPORT.md</code>.</p>
+
+<h2 id="body">뇌 ON/OFF 몸 움직임 영상 (별도 뇌+몸 폐루프 시험)</h2>
+<figure>
+  <video controls preload="metadata" poster="../videos/fly-brain-body-on-off-poster.png" src="../videos/fly-brain-body-on-off.mp4" style="width:100%;height:auto;border-radius:5px"></video>
+  <figcaption>실제 초파리 몸(MuJoCo Flybody)과 뇌 연결체를 폐루프로 연결한 별도 시험의 좌우 비교. 왼쪽은 뇌 출력 ON(TTMn 발화 뒤 이륙 명령), 오른쪽은 뇌 출력 OFF(중립 차단)다. 지면 이륙 시도에서 뇌 트리거 이륙 성공은 9시드 중 0/9였고, 이 영상은 뇌 신호가 몸의 날개·자세를 실제로 움직이는지 확인하는 근거다. 신경 반응이 실제 회피 행동이나 자율 이륙 성공을 뜻하지는 않는다.</figcaption>
+</figure>
 
 <h2>구분과 한계</h2>
 <div class="bad"><p><b>회피 신경 반응 ≠ 실제 회피 행동.</b> GF·TTMn 검출은 행동 이전(pre-behavioral) 신경 반응이며, MuJoCo 물리·근육 힘-주파수 응답·고유감각·광학흐름·로봇팔 폐루프는 이 뇌 단독 검증에 없습니다. 실제 회피 행동이나 자율 착지를 합성·주장하지 않습니다.</p></div>

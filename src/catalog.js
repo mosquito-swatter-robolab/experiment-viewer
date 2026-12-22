@@ -60,6 +60,9 @@ function validateCatalog(value) {
     if (!Array.isArray(experiment.tags) || experiment.tags.some((tag) => typeof tag !== "string")) {
       throw new TypeError(`experiments[${index}].tags는 문자열 배열이어야 합니다.`);
     }
+    if (experiment.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(experiment.date)) {
+      throw new TypeError(`experiments[${index}].date는 YYYY-MM-DD 형식이어야 합니다.`);
+    }
   });
 
   return value;
@@ -90,7 +93,9 @@ function filterExperiments(items, query = "", category = "all") {
     return normalizedQuery === "" || searchable.includes(normalizedQuery);
   });
 
-  return category === "present" ? matches.sort((x, y) => x.presentation - y.presentation) : matches;
+  if (category === "present") return matches.sort((x, y) => x.presentation - y.presentation);
+  if (category === "all") return [...matches].sort((x, y) => String(y.date ?? "").localeCompare(String(x.date ?? "")));
+  return matches;
 }
 
 function selectExperiment(items, id) {

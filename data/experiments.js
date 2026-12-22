@@ -1,6 +1,7 @@
 globalThis.EXPERIMENTS = [
   {
     id: "bedroom-robot-vs-lure-410080",
+    date: "2026-11-26",
     archived: true,
     archiveNote: "이전 영상 보관본. 당시 1.46초 포획이라는 문구가 붙었지만 동결된 실행 기록은 로봇 5.00초 미결, 포충등 2.62초 진입이다.",
     title: "침실 보호 비교",
@@ -20,6 +21,7 @@ globalThis.EXPERIMENTS = [
   },
   {
     id: "racket-contact-410002",
+    date: "2026-11-26",
     archived: true,
     title: "라켓 접촉 확대",
     category: "contact",
@@ -38,6 +40,7 @@ globalThis.EXPERIMENTS = [
   },
   {
     id: "racket-miss-410080",
+    date: "2026-11-26",
     archived: true,
     title: "라켓 비접촉 근접 통과",
     category: "contact",
@@ -56,6 +59,7 @@ globalThis.EXPERIMENTS = [
   },
   {
     id: "bedroom-four-arm-410042",
+    date: "2026-11-26",
     title: "네 팔 침실 장면 복원",
     category: "bedroom",
     summary: "같은 재생 기록을 조감도·탑뷰·측면도·접촉 확대에서 확인합니다. 붉은 테두리는 로봇 팔 진입 금지구역입니다.",
@@ -74,6 +78,7 @@ globalThis.EXPERIMENTS = [
   },
   {
     id: "fly-banana-choice-7",
+    date: "2026-11-26",
     title: "초파리의 바나나 냄새 접근",
     category: "fly",
     summary: "FlyWire 뇌 모델과 Flybody 비행 정책을 사용한 왼쪽·오른쪽·무취 비교입니다. 별도로 연결된 주방 시연은 정해진 경로로 바나나 다섯 송이를 순회합니다.",
@@ -86,6 +91,7 @@ globalThis.EXPERIMENTS = [
   },
   {
     id: "fly-flybody-feeding-seed0",
+    date: "2026-11-30",
     presentation: 1,
     title: "초파리 비행·착륙·섭식 상태 (공개 모델)",
     category: "fly",
@@ -99,6 +105,7 @@ globalThis.EXPERIMENTS = [
   },
   {
     id: "fly-present-radial-s251-miss",
+    date: "2026-11-30",
     presentation: 2,
     title: "두 과일 모두 2 cm 이내 진입 실패",
     category: "fly",
@@ -112,6 +119,7 @@ globalThis.EXPERIMENTS = [
   },
   {
     id: "fly-present-landed-miss-exp18",
+    date: "2026-11-30",
     presentation: 3,
     title: "착륙했지만 목표 과일 2 cm 미진입",
     category: "fly",
@@ -138,6 +146,7 @@ function archivedTrialViews(seed) {
 const replayCases = [
   {
     id: "bedroom-two-arm-410080-replay-v2",
+    date: "2026-11-26",
     title: "두 팔 침실 보호 비교 재현",
     category: "bedroom",
     summary: "보관된 두 팔 조건과 중간 세기 포충등 조건을 같은 시드로 다시 실행해 네 시점으로 촬영했습니다.",
@@ -148,6 +157,7 @@ const replayCases = [
   },
   {
     id: "racket-contact-410002-replay-v2",
+    date: "2026-11-26",
     title: "라켓 접촉 재현",
     category: "contact",
     summary: "보관된 두 팔 조건의 동결 모델에서 라켓 면에 기록된 접촉 좌표를 다시 확인했습니다.",
@@ -158,6 +168,7 @@ const replayCases = [
   },
   {
     id: "racket-miss-410080-replay-v2",
+    date: "2026-11-26",
     title: "라켓 근접 통과 재현",
     category: "contact",
     summary: "보관된 두 팔 조건의 동결 모델에서 라켓 면과 표적이 가장 가까웠던 표본을 확대합니다.",
@@ -182,6 +193,7 @@ globalThis.EXPERIMENTS.push(...replayCases.map(({ seed, condition, detail, ...re
 globalThis.EXPERIMENTS.push(
   {
     id: "bedroom-6m-g-environment",
+    date: "2026-12-22",
     title: "6 m 침실 환경 · G 배치 실제 재생 (room-220)",
     category: "room",
     summary: "저장된 실제 MuJoCo room-220 G 배치 재생입니다. 6 m 방, 천장 2.2 m, 침대·침구·누운 사람·독립 로봇팔 네 대가 보이며, 시작부터 40.84초 G-1x 영상을 바로 보여줍니다. 사방 후속형과 섞지 않고 새 시뮬레이션을 실행하지 않았습니다.",
@@ -203,6 +215,7 @@ globalThis.EXPERIMENTS.push(
   },
   {
     id: "bedroom-6m-blender-original",
+    date: "2026-12-22",
     title: "6 m 침실 Blender 원본 · 이불·침구 디테일",
     category: "room",
     summary: "Blender 원본 장면(bedroom-ikea-soldier-astra.blend 기반 6 m 통합 사본)을 Cycles OptiX RTX 5050으로 직접 렌더한 독립 영상입니다. 실제 3D 카메라가 방 전체와 네 팔·침대 상대 위치에서 이불 주름·두께·베개·침대 프레임 사선 근접 시점으로 자연스럽게 이동합니다. 슬라이드·그래프·타이틀 카드·MuJoCo 컷·인물/팔 동작은 넣지 않았습니다.",

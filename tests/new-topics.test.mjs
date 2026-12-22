@@ -43,11 +43,13 @@ test("brain-only tests are not player cards; static results links replace them",
   assert.doesNotMatch(html, /data-category="brain"/);
 });
 
-test("static brain evidence page has graphs and numbers but no video playback path", () => {
+test("brain evidence page has graphs, numbers, and one real body-movement video", () => {
   const page = read("assets/fly-brain-only/index.html");
-  assert.doesNotMatch(page, /<video\b/i);
-  assert.doesNotMatch(page, /\.mp4\b/i);
-  assert.doesNotMatch(page, /<source\b/i);
+  assert.equal((page.match(/<video\b/gi) || []).length, 1);
+  assert.match(page, /src="\.\.\/videos\/fly-brain-body-on-off\.mp4"/);
+  assert.equal(existsSync(new URL("../assets/videos/fly-brain-body-on-off.mp4", import.meta.url)), true);
+  assert.equal(existsSync(new URL("../assets/videos/fly-brain-body-on-off-poster.png", import.meta.url)), true);
+  assert.doesNotMatch(page, /fly-brain-(odor|weak|looming).*\.mp4/);
   assert.match(page, /<img[^>]+src="odor-steering\.png"/);
   assert.match(page, /<img[^>]+src="weak-paired-readout\.png"/);
   assert.match(page, /<img[^>]+src="looming-gf-ttmn\.png"/);
@@ -174,4 +176,12 @@ test("catalog validation accepts optional links but rejects malformed values", (
   assert.equal(validateCatalog([{ ...base, links: [{ label: "3D", href: "assets/room-3d/index.html" }] }]).length, 1);
   assert.throws(() => validateCatalog([{ ...base, links: "x" }]), /links/);
   assert.throws(() => validateCatalog([{ ...base, links: [{ label: "", href: "x" }] }]), /links/);
+});
+
+test("all category is sorted newest first by date", () => {
+  const ids = filterExperiments(all, "", "all").map(({ id }) => id);
+  assert.equal(ids[0], "bedroom-6m-g-environment");
+  assert.equal(ids[1], "bedroom-6m-blender-original");
+  const dates = filterExperiments(all, "", "all").map(({ date }) => date);
+  assert.deepEqual(dates, [...dates].sort().reverse());
 });
