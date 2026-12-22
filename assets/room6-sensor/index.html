@@ -5,166 +5,425 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>6 m 센서·역반사판 배치 연구 (인터랙티브)</title>
 <style>
-body{font:15px/1.6 system-ui,"Malgun Gothic",sans-serif;max-width:72rem;margin:1.5rem auto;padding:0 1rem;color:#1d2330;background:#f7f8fa}
-h1,h2,h3{line-height:1.35}.nav a{margin-right:1rem}
-.warn{border-left:4px solid #b4580a;padding:.4rem 1rem;background:#fff4e6;margin:1rem 0}
-.note{border-left:4px solid #176c9a;padding:.4rem 1rem;background:#eef6fb;margin:1rem 0}
-.layout{display:grid;grid-template-columns:minmax(320px,1.25fr) minmax(260px,1fr);gap:1rem}
-@media(max-width:820px){.layout{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid #c9ced8;border-radius:8px;padding:.8rem}
-button{cursor:pointer;border:1px solid #9aa3b2;background:#fff;border-radius:6px;padding:.35rem .7rem;margin:.15rem;font:inherit}
-button[aria-pressed="true"]{background:#1f6feb;color:#fff;border-color:#1f6feb}
-svg{width:100%;height:auto;display:block;background:#fbfcfd;border-radius:6px}
-.unit{cursor:pointer}.unit circle{stroke:#fff;stroke-width:2}.unit.sel circle{stroke:#111;stroke-width:3}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.5rem;margin:.6rem 0}
-.tile{background:#fff;border:1px solid #c9ced8;border-radius:8px;padding:.5rem .7rem}
-.tile b{display:block;font-size:1.25rem}
+:root{--ink:#1d2330;--muted:#5b6673;--line:#c9ced8;--bg:#f7f8fa;--card:#fff;--blue:#1f6feb;--green:#0b6b2f;--red:#b23d35;--amber:#b4580a}
+*{box-sizing:border-box}
+body{font:15px/1.65 system-ui,"Malgun Gothic",sans-serif;max-width:76rem;margin:1.5rem auto;padding:0 1rem;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.35}h1 small{font-weight:400;color:var(--muted);font-size:.62em}
+.nav a{margin-right:1rem}
+.warn{border-left:4px solid var(--amber);padding:.5rem 1rem;background:#fff4e6;margin:1rem 0}
+.note{border-left:4px solid #176c9a;padding:.5rem 1rem;background:#eef6fb;margin:1rem 0}
+.example{border-left:4px solid var(--green);padding:.5rem 1rem;background:#eef8f1;margin:1rem 0}
+.small{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.9rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem}
+.diagram-card h3{margin:.1rem 0 .4rem;font-size:15px}
+.diagram-card svg{width:100%;height:auto;display:block;background:#fbfcfd;border:1px solid #e1e6ee;border-radius:6px}
+figure{margin:0}
+figcaption{font-size:12px;color:var(--muted);margin-top:.35rem}
+button{cursor:pointer;border:1px solid #9aa3b2;background:#fff;border-radius:6px;padding:.35rem .7rem;margin:.15rem;font:inherit;color:var(--ink)}
+button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+select{font:inherit;padding:.2rem .35rem;border:1px solid #9aa3b2;border-radius:5px;background:#fff;color:var(--ink)}
+#plan{width:100%;height:auto;display:block;background:#fbfcfd;border-radius:6px;border:1px solid #e1e6ee}
+details.card{margin-top:1rem}details summary{cursor:pointer;font-weight:700;color:var(--ink)}details[open] summary{margin-bottom:.5rem}
+.unit{cursor:pointer;outline:none}.unit circle{stroke:#fff;stroke-width:2}.unit.sel circle{stroke:#111;stroke-width:3}
+.unit:focus-visible circle{stroke:#111;stroke-width:3}
+.legend{display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:12px;color:var(--muted);margin:.6rem 0 0}
+.legend span{white-space:nowrap}
+.legend i{display:inline-block;vertical-align:middle;margin-right:.3rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.55rem;margin:.6rem 0}
+.tile{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;min-width:0}
+.tile small{display:block;color:var(--muted);font-size:12px}
+.tile b{display:block;font-size:1.08rem;line-height:1.35;margin:.15rem 0}
 table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
-th,td{border:1px solid #c9ced8;padding:.3rem .45rem;text-align:left}
+th,td{border:1px solid var(--line);padding:.35rem .45rem;text-align:left;vertical-align:top}
 th{background:#eef2f7;position:sticky;top:0}
 tr.row{cursor:pointer}tr.row:hover{background:#f0f6ff}tr.sel{background:#e3efff}
-.bar{display:inline-block;height:9px;background:#1f6feb;border-radius:2px;vertical-align:middle}
-.ok{color:#0b6b2f;font-weight:600}.no{color:#8a8f99}.bad{color:#b23d35;font-weight:600}
-.tablewrap{max-height:420px;overflow:auto;border:1px solid #c9ced8;border-radius:8px}
-.legend span{margin-right:.9rem;white-space:nowrap}
-code{background:#e8ebf1;padding:0 .25rem}
+.bar{display:inline-block;height:9px;background:var(--blue);border-radius:2px;vertical-align:middle;margin-right:.25rem}
+.ok{color:var(--green);font-weight:600}.no{color:#7a828f}.bad{color:var(--red);font-weight:600}.unrecorded{color:#6b5a00;background:#fff4c7;border-radius:3px;padding:0 .25rem;font-weight:600;white-space:nowrap}
+.tablewrap{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.controls{display:flex;flex-wrap:wrap;gap:.45rem .7rem;align-items:center;margin:.4rem 0}
+.controls label{font-size:13px;color:var(--muted)}
+.filter-status{font-size:13px;color:var(--muted);margin:.35rem 0}
+#rowInfo{margin-top:.6rem}
+#info h3,#rowInfo h3{margin:.1rem 0 .45rem;font-size:16px}
+#info table,#rowInfo table{margin:.4rem 0}
+code{background:#e8ebf1;padding:0 .25rem;border-radius:3px}
+ol{padding-left:1.35rem}ol li{margin:.35rem 0}
+ul{padding-left:1.25rem}ul li{margin:.3rem 0}
+@media(max-width:900px){.layout,.grid2{grid-template-columns:1fr}}
+@media(max-width:620px){body{margin:1rem auto;padding:0 .75rem;font-size:14.5px}.card{padding:.7rem}.controls{gap:.35rem}.tablewrap{max-height:380px}}
 </style>
 </head>
 <body>
 <p class="nav"><a href="../../index.html">← 실험 뷰어로 돌아가기</a><a href="../bedroom-6m-g/index.html">6 m 방 G 재현</a><a href="../room-3d/index.html">6 m 방 3D로 보기 (Three.js)</a></p>
-<h1>6 m 침실 센서·역반사판 배치 연구 <small style="font-weight:400;color:#5b6673">인터랙티브 정적 결과</small></h1>
-<div class="warn"><p><b>이 항목은 영상이 아니라 수치 시뮬레이션 결과입니다.</b> 광학 모형(유닛 4개, 기선 0.4 m 좌우 카메라, 512×512, 100 Hz, 10 ms 지연 가정)과 저장된 비행 경로를 사용했습니다. 실제 카메라 제품 성능·야간 실측·요격 실험 결과가 아닙니다.</p></div>
+<h1>6 m 침실 센서·역반사판 배치 연구 <small>인터랙티브 정적 결과</small></h1>
+<div class="warn"><p><b>이 페이지는 영상이 아니라 6 m 가상 시험의 수치 모형 결과입니다.</b> 실제 카메라 제품 성능·야간 실측·실물 안전 검증이 아닙니다.</p></div>
+
+<h2>모기는 어떻게 보일까요?</h2>
+<p>850 nm 근적외선과 역반사판을 사용합니다. 카메라 두 대씩 네 세트가 모기의 어두운 윤곽을 찾습니다.</p>
+<p>역반사판은 빛을 광원 쪽으로 되돌려 보내고, 그 앞을 지나는 모기는 밝은 판 앞에서 어두운 윤곽으로 보입니다. 한 세트의 왼쪽·오른쪽 카메라가 같은 시각의 좌우 위치 차이를 이용해 삼각측량으로 깊이와 3D 위치를 추정하며, 칼만 필터가 시간 흐름에 따라 이를 갱신합니다.</p>
+<p class="small">PFMD(Photonic Sentry의 비행 곤충 관측 장치)의 원리를 참고한 수치 모형이며, 실제 제품 스펙이나 실측이 아닙니다.</p>
+
+<div class="grid2" style="margin-top:1rem">
+  <figure class="card diagram-card">
+    <h3>빛이 돌아오는 길</h3>
+    <svg viewBox="0 0 460 300" role="img" aria-label="850 nm 근적외선이 벽 역반사판에 비치고 모기가 빛을 가려 어두운 윤곽이 생기며 빛이 광원 쪽으로 돌아오는 개념도">
+      <rect x="0" y="0" width="460" height="300" fill="#fbfcfd"/>
+      <defs>
+        <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d97706"/></marker>
+        <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0b6b2f"/></marker>
+      </defs>
+      <!-- source and cameras -->
+      <rect x="16" y="74" width="128" height="116" rx="8" fill="#e8f0ff" stroke="#1f6feb" stroke-width="2"/>
+      <text x="80" y="104" text-anchor="middle" font-size="16" font-weight="700" fill="#12305e">850 nm 조명</text>
+      <text x="80" y="130" text-anchor="middle" font-size="15" fill="#12305e">좌우 카메라</text>
+      <text x="80" y="154" text-anchor="middle" font-size="14" fill="#12305e">기선 40 cm</text>
+      <text x="80" y="176" text-anchor="middle" font-size="12" fill="#5b6673">(가정)</text>
+      <!-- panel -->
+      <rect x="396" y="44" width="24" height="196" rx="4" fill="#dff1e4" stroke="#0b6b2f" stroke-width="3"/>
+      <text x="408" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#0b6b2f">역반사판</text>
+      <!-- outgoing rays -->
+      <line x1="146" y1="100" x2="390" y2="76" stroke="#d97706" stroke-width="3" marker-end="url(#arrOrange)"/>
+      <line x1="146" y1="164" x2="390" y2="212" stroke="#d97706" stroke-width="3" marker-end="url(#arrOrange)"/>
+      <!-- return rays -->
+      <line x1="390" y1="92" x2="148" y2="116" stroke="#0b6b2f" stroke-width="3" stroke-dasharray="7 4" marker-end="url(#arrGreen)"/>
+      <line x1="390" y1="196" x2="148" y2="178" stroke="#0b6b2f" stroke-width="3" stroke-dasharray="7 4" marker-end="url(#arrGreen)"/>
+      <!-- mosquito -->
+      <ellipse cx="272" cy="140" rx="22" ry="9" fill="#1d2330"/>
+      <circle cx="252" cy="134" r="6" fill="#1d2330"/>
+      <line x1="234" y1="140" x2="214" y2="130" stroke="#1d2330" stroke-width="2"/>
+      <line x1="236" y1="144" x2="212" y2="152" stroke="#1d2330" stroke-width="2"/>
+      <line x1="268" y1="148" x2="262" y2="168" stroke="#1d2330" stroke-width="2"/>
+      <line x1="282" y1="148" x2="290" y2="170" stroke="#1d2330" stroke-width="2"/>
+      <text x="272" y="256" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2330">모기</text>
+    </svg>
+    <figcaption>모기가 판과 카메라 사이를 지나가면 빛이 가려져 밝은 판 앞에 어두운 윤곽이 생깁니다. 역반사판은 빛을 광원 쪽으로 되돌려 보냅니다. 개념 설명도이며 실제 설치 도면이 아닙니다.</figcaption>
+  </figure>
+  <figure class="card diagram-card">
+    <h3>두 카메라로 거리 구하기</h3>
+    <svg viewBox="0 0 460 300" role="img" aria-label="왼쪽과 오른쪽 카메라가 같은 시각에 모기를 보고 좌우 위치 차이로 삼각측량해 3D 위치를 구하고 칼만 필터가 시간 흐름에 따라 갱신하는 개념도">
+      <rect x="0" y="0" width="460" height="300" fill="#fbfcfd"/>
+      <defs>
+        <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1f6feb"/></marker>
+        <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0b6b2f"/></marker>
+      </defs>
+      <!-- cameras -->
+      <circle cx="86" cy="206" r="17" fill="#1f6feb"/><circle cx="86" cy="206" r="7" fill="#fff"/>
+      <circle cx="212" cy="206" r="17" fill="#1f6feb"/><circle cx="212" cy="206" r="7" fill="#fff"/>
+      <text x="86" y="248" text-anchor="middle" font-size="16" font-weight="700" fill="#12305e">왼쪽 카메라</text>
+      <text x="212" y="248" text-anchor="middle" font-size="16" font-weight="700" fill="#12305e">오른쪽 카메라</text>
+      <line x1="86" y1="272" x2="212" y2="272" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="86" y1="266" x2="86" y2="278" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="212" y1="266" x2="212" y2="278" stroke="#1f6feb" stroke-width="2"/>
+      <text x="149" y="294" text-anchor="middle" font-size="14" fill="#12305e">기선 40 cm (가정)</text>
+      <!-- target -->
+      <circle cx="330" cy="92" r="11" fill="#1d2330"/>
+      <text x="330" y="58" text-anchor="middle" font-size="16" font-weight="700" fill="#1d2330">모기 3D 위치</text>
+      <!-- sight lines -->
+      <line x1="86" y1="206" x2="324" y2="98" stroke="#1f6feb" stroke-width="2" stroke-dasharray="6 4"/>
+      <line x1="212" y1="206" x2="324" y2="98" stroke="#1f6feb" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- kalman -->
+      <rect x="284" y="176" width="162" height="88" rx="8" fill="#eef8f1" stroke="#0b6b2f" stroke-width="2"/>
+      <text x="365" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#0b6b2f">칼만 필터</text>
+      <text x="365" y="228" text-anchor="middle" font-size="14" fill="#0b6b2f">시간 흐름에 따라</text>
+      <text x="365" y="249" text-anchor="middle" font-size="14" fill="#0b6b2f">3D 위치 갱신</text>
+      <line x1="326" y1="108" x2="364" y2="170" stroke="#0b6b2f" stroke-width="2" marker-end="url(#arrGreen)"/>
+    </svg>
+    <figcaption>왼쪽·오른쪽 카메라가 같은 시각에 본 모기의 좌우 위치 차이(시차)로 삼각측량해 3D 위치를 구하고, 칼만 필터가 시간 흐름에 따라 갱신합니다. 개념 설명도입니다.</figcaption>
+  </figure>
+</div>
+
+<details class="card">
+  <summary>모델 가정과 자세한 수치 보기</summary>
+  <ul>
+    <li><b>구성</b>: 4세트 × 좌우 카메라 2대 = 총 8대. 한 세트의 기선 40 cm, 각 카메라 512×512(주 시험 고정창 384×384), 100 Hz, 지연 10 ms 가정.</li>
+    <li><b>광학 가정</b>: 850 nm 근적외선, 850 nm QE 0.20, 이득 G=50, 자동노출 8560 e⁻, 적응 문턱 tau 12 가정. 역반사 시트의 각도 의존성·미광·블러는 모형에 넣지 않았습니다. 256 px 해상도라면 3 m 부근 대비가 문턱 미만이 된다는 한계가 있습니다.</li>
+    <li><b>공간·시야 가정</b>: 6 m 침실(벽 ±3 m, 천장 2.2 m), 모형 범위 1~3 m, 1 m 미만 사각지대, 가정 수평 화각 53.13°. 배치 평면도의 부채꼴은 이 가정 화각과 조준 방향을 위에서 본 개략입니다.</li>
+    <li><b>판·유닛 표현</b>: 평면도의 굵은 초록선은 벽면 역반사판을 위에서 본 투영선이며 실제 시트 질감·두께·각도 의존성은 그리지 않은 개념도입니다. 판 높이(z)와 면적은 아래 표에 따로 표기합니다.</li>
+    <li><b>주의</b>: 이 페이지의 값은 6 m 가상 시험의 입력 가정이며 실제 제품 사양·실측 성능이 아닙니다.</li>
+  </ul>
+</details>
 
 <h2>배치 평면도 (위에서 본 개략도, MuJoCo xy m)</h2>
-<div>
-  <button type="button" data-layout="ctrl4" aria-pressed="false">대조 ctrl4 (4유닛)</button>
-  <button type="button" data-layout="opt4" aria-pressed="true">1차 opt4 (채택)</button>
+<div class="controls">
+  <button type="button" data-layout="ctrl4" aria-pressed="false">대조 ctrl4 (4세트)</button>
+  <button type="button" data-layout="opt4" aria-pressed="true">1차 opt4 (비교 기준)</button>
   <button type="button" data-layout="opt2" aria-pressed="false">2차 후보 (미채택)</button>
 </div>
+<p class="small" style="margin:.2rem 0 .5rem">1차 opt4는 2차 후보와 비교하는 <b>비교 기준</b>이며 효능·안전 승인이 아닙니다. 위쪽이 북(+y), 왼쪽이 서(-x)입니다. 서쪽 벽은 x=-3 m이고 출입문 개구(y -2.54~-1.70 m, z 0~2.084 m)를 제외했습니다.</p>
 <div class="layout">
   <div class="card">
-    <svg id="plan" viewBox="0 0 640 640" role="img" aria-label="6 m 방 센서 배치 평면도"></svg>
-    <p class="legend" style="font-size:13px;color:#5b6673">
-      <span>● 유닛(좌우 카메라)</span><span>─ 조준 방향</span><span>▭ 침대</span><span style="color:#b23d35">▭ 보호 구역</span><span style="color:#0b6b2f">▬ 역반사판(벽)</span>
-    </p>
+    <svg id="plan" viewBox="0 0 660 660" role="img" aria-label="6 m 방 센서·역반사판 배치 평면도"></svg>
+    <div class="legend">
+      <span><i style="width:10px;height:10px;border-radius:50%;background:#1f6feb;display:inline-block"></i>센서 유닛(좌우 카메라 1세트)</span>
+      <span><i style="width:18px;height:3px;background:#1f6feb;display:inline-block"></i>조준 방향·가정 화각 53.13° 개략</span>
+      <span><i style="width:18px;height:7px;background:#0b6b2f;display:inline-block"></i>벽 역반사판(위에서 본 투영, 개념도)</span>
+      <span><i style="width:16px;height:0;border-top:3px dashed #b23d35;display:inline-block"></i>서쪽 출입문 개구</span>
+      <span>▭ 침대</span><span style="color:#b23d35">▭ 보호 구역</span>
+    </div>
+    <p class="small" style="margin:.45rem 0 0">선택한 유닛은 진한 테두리로 표시됩니다. 유닛을 클릭하거나 키보드로 선택하면 위치명·높이·조준점·가정이 아래에 표시됩니다.</p>
   </div>
-  <div class="card" id="info"><p style="color:#5b6673">유닛을 클릭하거나 마우스를 올리면 위치·조준점·하우징 정보가 표시됩니다.</p></div>
+  <div class="card" id="info"><p class="small">유닛을 클릭하거나 마우스를 올리면 위치명·높이·조준점·가정이 표시됩니다.</p></div>
 </div>
 
+<div class="card" id="panelInfo" style="margin-top:1rem"></div>
+
 <h2>경로별 결과 탐색</h2>
-<div>
+<div class="controls">
   <button type="button" data-exp="35" aria-pressed="true">35경로: 대조 → 1차</button>
   <button type="button" data-exp="25" aria-pressed="false">25경로: 1차 → 2차 후보</button>
-  <label style="margin-left:.8rem">방향 <select id="dirSel"><option value="">전체</option></select></label>
-  <label style="margin-left:.5rem">결과 <select id="resSel">
-    <option value="">전체</option><option value="lock">3D 채택</option><option value="sup">양안 지지</option><option value="cap">유효 포획</option><option value="vio">위반 시행</option>
-  </select></label>
 </div>
+<div class="controls">
+  <label>방향 <select id="dirSel"><option value="">전체</option></select></label>
+  <label>결과 <select id="resSel"><option value="">전체</option></select></label>
+</div>
+<p class="small" id="supNote" style="margin:.25rem 0"></p>
+<p class="filter-status" id="filterStatus"></p>
 <div class="tiles" id="tiles"></div>
 <div class="tablewrap"><table id="tbl"></table></div>
-<p style="font-size:13px;color:#5b6673">3D 채택 = <code>lock_tick</code>이 한 번이라도 기록된 경로. 양안 지지 = <code>first_supported_obs_tick</code>이 기록된 경로(양쪽 합성 픽셀이 표적 신호와 겹침). 유효 포획은 담당 팔의 막 접촉으로 진입 전에 잡힌 경우입니다. 서로 다른 지표입니다.</p>
+<div class="card" id="rowInfo" style="margin-top:.7rem"></div>
+<p class="small" style="margin:.6rem 0 0" id="resultHelp"></p>
 
 <h2>핵심 결과 요약</h2>
 <div class="tiles">
-  <div class="tile">35경로 3D 채택<b>22 → 32 / 35</b><small>대조 → 1차, p=0.001953125</small></div>
-  <div class="tile">35경로 유효 포획<b>2 → 4 / 35</b><small>p=0.625</small></div>
-  <div class="tile">25경로 양안 지지<b>19 → 16 / 25</b><small>1차 → 2차, p=0.453125</small></div>
-  <div class="tile">25경로 유효 포획<b>0 → 0 / 25</b><small>2차 미채택</small></div>
+  <div class="tile"><small>35경로 3D 채택 (대조 → 1차)</small><b>22 → 32 / 35</b><small>6 m 가상 시험 · 전체 집계</small></div>
+  <div class="tile"><small>35경로 유효 포획 (대조 → 1차)</small><b>2 → 4 / 35</b><small>보호구역 진입 전 포획</small></div>
+  <div class="tile"><small>35경로 양안 지지</small><b>미기록</b><small>원자료에 최초 지지 필드 없음 · 0/35 아님</small></div>
+  <div class="tile"><small>25경로 3D 채택 (1차 → 2차)</small><b>19 → 17 / 25</b><small>칼만 필터가 3D 상태를 만든 경로</small></div>
+  <div class="tile"><small>25경로 양안 지지 (1차 → 2차)</small><b>19 → 16 / 25</b><small>두 카메라가 모기를 확인한 경로</small></div>
+  <div class="tile"><small>25경로 유효 포획 (1차 → 2차)</small><b>0 → 0 / 25</b><small>2차 후보 미채택</small></div>
 </div>
-<div class="note"><p>35경로는 기존 유효 17 + 원거리 유효 18로 같은 경로에서 대조와 1차를 비교한 것입니다. 25경로는 다른 5방향 각 5개에서 1차와 2차 후보를 비교한 것입니다. 두 비교의 분모와 경로가 다르므로 합치지 않습니다. 칼만 필터 시각 수정은 4 m 20시드에서 RMSE 중앙값 24.22→12.42 mm(유효 포획 15/20 동일)였습니다.</p></div>
-
-<h2>구분과 한계</h2>
+<div class="example"><p><b>5011 경로에서 2차는 2.76초에 위치를 잡았지만 두 카메라가 모기를 확인한 적은 없습니다.</b> 3D 채택은 칼만 필터가 3D 상태를 만든 경로이며, 실제 양안 지지나 유효 포획과 다릅니다.</p></div>
+<div class="note"><p><b>35경로와 25경로는 합치지 않습니다.</b> 35경로는 기존 유효 17 + 원거리 유효 18을 같은 경로에서 대조와 1차로 비교한 것이고, 25경로는 다른 5방향 각 5개에서 1차와 2차 후보를 비교한 것입니다. 35경로 원자료에는 최초 양안 지지 필드가 없어 양안 지지를 <b>미기록</b>으로 표시하며 0으로 집계하지 않습니다. 25경로는 실제 양안 지지가 측정되어 1차 19/25, 2차 16/25입니다.</p></div>
+<details class="card"><summary>자세한 p값 보기</summa<h2>구분과 한계</h2>
 <ul>
-<li>합성 픽셀·가정 광학·가정 반사율 조건의 결과이며 실제 제품·밤샘 측정·실물 안전 검증이 아닙니다.</li>
-<li>위반 시행은 각 배치의 제어·접촉 한계 위반 횟수이며 35경로에서 1→3, 25경로에서 2→0입니다. 작은 표본의 기록입니다.</li>
-<li>2차 후보는 오른쪽 지지가 4/5→1/5로 줄고 유효 포획 개선이 없어 미채택했습니다.</li>
-<li>자료: <code>docs/evidence/room6-observations.csv</code>, <code>room6-sensor-study/results/*.json</code>, <code>REPORT_KO.md</code>.</li>
+  <li><b>6 m 가상 시험입니다.</b> 수치 모형 결과이며 실제 제품·밤샘 측정·실물 안전 검증이 아닙니다. 1차 opt4는 비교 기준이고 효능 승인이 아닙니다.</li>
+  <li><b>가림과 거리 한계:</b> 모기와 역반사판 사이에 침구·사람·로봇팔이 있으면 가려져 보이지 않을 수 있고, 거리가 멀거나 한쪽 카메라에서만 보이면 3D 추정이 어렵습니다. 모형 범위는 1~3 m, 1 m 미만은 사각지대 가정입니다.</li>
+  <li><b>지표 구분:</b> 3D 채택은 칼만 필터가 3D 상태를 만든 경로, 실제 양안 지지는 두 카메라가 모기를 확인한 관측이 기록된 경로, 유효 포획은 6 m 가상 시험에서 담당 팔이 보호구역 진입 전에 잡았고 접촉·관절 속도·가속·래킷 속도 제한을 지킨 경우입니다. 3D 채택을 실제 양안 지지·유효 포획과 동일시하지 않습니다.</li>
+  <li><b>2차 후보 미채택:</b> 오른쪽 방향 실제 양안 지지가 4/5→1/5로 줄고 유효 포획 개선이 없었으며, 3D 채택 19→17/25·양안 지지 19→16/25로 줄어 1차 opt4를 비교 기준으로 유지했습니다.</li>
+  <li><b>표현:</b> 평면도와 광경로 그림은 개념 설명도이며 실제 설치 도면·제품 도면이 아닙니다.</li>
 </ul>
 
 <script>
-const DATA = {"layouts": {"ctrl4": {"label": "대조 ctrl4", "units": [{"name": "origA_z205", "pos": [-1.65, -1.8, 1.96], "aim": [0.0, -0.3, 0.7]}, {"name": "origB_z205", "pos": [1.65, 1.8, 1.96], "aim": [0.0, -0.05, 0.7]}, {"name": "origC_z205", "pos": [1.65, -1.8, 1.96], "aim": [0.0, -0.3, 0.7]}, {"name": "origD_z205", "pos": [-1.65, 1.8, 1.96], "aim": [0.0, 0.0, 0.7]}]}, "opt4": {"label": "1차 opt4 (채택)", "units": [{"name": "N_u+0.8_z1.3_a1", "pos": [0.741, 2.688, 1.3], "aim": [0.0, 0.29, 0.9]}, {"name": "E_u+0.8_z1.7_a3", "pos": [2.678, 0.739, 1.7], "aim": [0.5, -0.31, 0.9]}, {"name": "S_u-0.8_z0.9_a4", "pos": [-0.768, -2.784, 0.9], "aim": [-0.5, -0.31, 0.9]}, {"name": "N_u-0.8_z0.9_a1", "pos": [-0.757, 2.746, 0.9], "aim": [0.0, 0.29, 0.9]}]}, "opt2": {"label": "2차 후보 (미채택)", "units": [{"name": "W_u+0.0_z0.8_b5", "pos": [-2.76, 0.0, 0.8], "aim": [0.0, -0.31, 1.2]}, {"name": "S_u-0.8_z1.6_b9", "pos": [-0.739, -2.678, 1.6], "aim": [0.0, -1.21, 0.9]}, {"name": "S_u-1.7_z1.2_b7", "pos": [-1.604, -2.736, 1.2], "aim": [-0.9, -0.31, 0.9]}, {"name": "W_u+0.8_z0.8_b8", "pos": [-2.784, 0.768, 0.8], "aim": [0.0, 0.59, 0.9]}], "panels": [{"wall": "N", "u0": -2.66, "u1": 2.84, "z0": 0.08, "z1": 1.7}, {"wall": "S", "u0": 1.58, "u1": 2.83, "z0": 1.24, "z1": 1.9}, {"wall": "E", "u0": -2.85, "u1": 2.81, "z0": 0.06, "z1": 2.09}]}}, "rows": [{"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1000, "dir": "right", "lock": 140, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1001, "dir": "top_foot", "lock": 117, "sup": null, "cap": false, "vio": true}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1002, "dir": "foot", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1003, "dir": "left", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1004, "dir": "top_foot", "lock": 98, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1005, "dir": "left", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1006, "dir": "top_foot", "lock": 107, "sup": null, "cap": true, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1007, "dir": "top_foot", "lock": 219, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1009, "dir": "top_foot", "lock": 164, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1011, "dir": "top_foot", "lock": 119, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1012, "dir": "right", "lock": 52, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1013, "dir": "foot", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1014, "dir": "right", "lock": 157, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1015, "dir": "top_foot", "lock": 137, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1016, "dir": "left", "lock": 43, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1017, "dir": "left", "lock": 200, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 1018, "dir": "top_foot", "lock": 153, "sup": null, "cap": true, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3000, "dir": "far_foot", "lock": 108, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3001, "dir": "far_head", "lock": 290, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3002, "dir": "far_left", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3004, "dir": "far_right", "lock": 315, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3005, "dir": "far_head", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3006, "dir": "far_left", "lock": 314, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3007, "dir": "far_left", "lock": 396, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3008, "dir": "far_head", "lock": 276, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3009, "dir": "far_foot", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3011, "dir": "far_right", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3012, "dir": "far_left", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3013, "dir": "far_foot", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3014, "dir": "door_corner", "lock": 546, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3015, "dir": "far_left", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3016, "dir": "door_corner", "lock": 651, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3017, "dir": "far_foot", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3018, "dir": "door_corner", "lock": 583, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "ctrl4_optical_retro_100hz_10ms", "seed": 3019, "dir": "far_left", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1000, "dir": "right", "lock": 113, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1001, "dir": "top_foot", "lock": 171, "sup": null, "cap": false, "vio": true}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1002, "dir": "foot", "lock": 61, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1003, "dir": "left", "lock": 90, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1004, "dir": "top_foot", "lock": 84, "sup": null, "cap": true, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1005, "dir": "left", "lock": 108, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1006, "dir": "top_foot", "lock": 70, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1007, "dir": "top_foot", "lock": 244, "sup": null, "cap": false, "vio": true}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1009, "dir": "top_foot", "lock": 143, "sup": null, "cap": true, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1011, "dir": "top_foot", "lock": 73, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1012, "dir": "right", "lock": 70, "sup": null, "cap": true, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1013, "dir": "foot", "lock": 130, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1014, "dir": "right", "lock": 66, "sup": null, "cap": false, "vio": true}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1015, "dir": "top_foot", "lock": 115, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1016, "dir": "left", "lock": 137, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1017, "dir": "left", "lock": 184, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 1018, "dir": "top_foot", "lock": 129, "sup": null, "cap": true, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3000, "dir": "far_foot", "lock": 108, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3001, "dir": "far_head", "lock": 250, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3002, "dir": "far_left", "lock": 352, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3004, "dir": "far_right", "lock": 269, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3005, "dir": "far_head", "lock": 232, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3006, "dir": "far_left", "lock": 288, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3007, "dir": "far_left", "lock": 381, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3008, "dir": "far_head", "lock": 237, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3009, "dir": "far_foot", "lock": 341, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3011, "dir": "far_right", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3012, "dir": "far_left", "lock": 257, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3013, "dir": "far_foot", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3014, "dir": "door_corner", "lock": 544, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3015, "dir": "far_left", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3016, "dir": "door_corner", "lock": 644, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3017, "dir": "far_foot", "lock": 339, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3018, "dir": "door_corner", "lock": 580, "sup": null, "cap": false, "vio": false}, {"exp": "35경로", "cond": "opt4_optical_retro_100hz_10ms", "seed": 3019, "dir": "far_left", "lock": 209, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5000, "dir": "west_door", "lock": 564, "sup": 564, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5001, "dir": "head", "lock": 198, "sup": 198, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5002, "dir": "foot", "lock": 192, "sup": 192, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5003, "dir": "left", "lock": 245, "sup": 245, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5004, "dir": "right", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5005, "dir": "west_door", "lock": 600, "sup": 600, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5006, "dir": "head", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5008, "dir": "left", "lock": 166, "sup": 166, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5009, "dir": "right", "lock": 97, "sup": 97, "cap": false, "vio": true}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5010, "dir": "west_door", "lock": 551, "sup": 551, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5011, "dir": "head", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5013, "dir": "left", "lock": 270, "sup": 270, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5014, "dir": "right", "lock": 117, "sup": 117, "cap": false, "vio": true}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5015, "dir": "west_door", "lock": 504, "sup": 504, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5016, "dir": "head", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5017, "dir": "foot", "lock": 78, "sup": 78, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5018, "dir": "left", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5019, "dir": "right", "lock": 331, "sup": 331, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5020, "dir": "west_door", "lock": 625, "sup": 625, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5021, "dir": "head", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5022, "dir": "foot", "lock": 294, "sup": 294, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5023, "dir": "left", "lock": 317, "sup": 317, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5024, "dir": "right", "lock": 333, "sup": 333, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5027, "dir": "foot", "lock": 431, "sup": 431, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt1_second_val", "seed": 5032, "dir": "foot", "lock": 276, "sup": 276, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5000, "dir": "west_door", "lock": 420, "sup": 420, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5001, "dir": "head", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5002, "dir": "foot", "lock": 215, "sup": 215, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5003, "dir": "left", "lock": 191, "sup": 191, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5004, "dir": "right", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5005, "dir": "west_door", "lock": 401, "sup": 401, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5006, "dir": "head", "lock": 182, "sup": 182, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5008, "dir": "left", "lock": 85, "sup": 85, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5009, "dir": "right", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5010, "dir": "west_door", "lock": 394, "sup": 394, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5011, "dir": "head", "lock": 276, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5013, "dir": "left", "lock": 175, "sup": 175, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5014, "dir": "right", "lock": 284, "sup": 284, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5015, "dir": "west_door", "lock": 369, "sup": 369, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5016, "dir": "head", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5017, "dir": "foot", "lock": 266, "sup": 266, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5018, "dir": "left", "lock": 205, "sup": 218, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5019, "dir": "right", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5020, "dir": "west_door", "lock": 469, "sup": 469, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5021, "dir": "head", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5022, "dir": "foot", "lock": 295, "sup": 295, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5023, "dir": "left", "lock": 114, "sup": 114, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5024, "dir": "right", "lock": null, "sup": null, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5027, "dir": "foot", "lock": 516, "sup": 516, "cap": false, "vio": false}, {"exp": "25경로", "cond": "opt2_second_val", "seed": 5032, "dir": "foot", "lock": null, "sup": null, "cap": false, "vio": false}]};
+const DATA = {"layouts":{"ctrl4":{"label":"대조 ctrl4 (4세트, 비교 기준)","units":[{"name":"origA_z205","pos":[-1.65,-1.8,1.96],"aim":[0.0,-0.3,0.7]},{"name":"origB_z205","pos":[1.65,1.8,1.96],"aim":[0.0,-0.05,0.7]},{"name":"origC_z205","pos":[1.65,-1.8,1.96],"aim":[0.0,-0.3,0.7]},{"name":"origD_z205","pos":[-1.65,1.8,1.96],"aim":[0.0,0.0,0.7]}],"panels":[{"wall":"N","u0":-2.52,"u1":1.32,"z0":0.05,"z1":1.66},{"wall":"S","u0":-2.85,"u1":2.85,"z0":0.08,"z1":1.02},{"wall":"E","u0":-2.54,"u1":2.57,"z0":0.14,"z1":1.75},{"wall":"W","u0":-2.61,"u1":0.71,"z0":0.05,"z1":1.87}],"panelMetrics":[{"wall":"N","nominal_area_m2":6.1824,"wall_supported_area_m2":5.925,"measurable_area_m2":4.248},{"wall":"S","nominal_area_m2":5.358,"wall_supported_area_m2":5.348,"measurable_area_m2":1.614},{"wall":"E","nominal_area_m2":8.2271,"wall_supported_area_m2":7.3571,"measurable_area_m2":5.239},{"wall":"W","nominal_area_m2":6.0424,"wall_supported_area_m2":4.5864,"measurable_area_m2":4.2504}],"panelTotals":{"nominal":25.8099,"wallSupported":23.2165,"measurable":15.3514},"panelNote":"대조 ctrl4는 실제 실행에 사용한 4면(북·남·동·서)을 표시합니다. 서쪽 판은 x=-3 m 벽에서 출입문 개구를 제외했습니다."},"opt4":{"label":"1차 opt4 (3면, 비교 기준·효능 승인 아님)","units":[{"name":"N_u+0.8_z1.3_a1","pos":[0.741,2.688,1.3],"aim":[0.0,0.29,0.9]},{"name":"E_u+0.8_z1.7_a3","pos":[2.678,0.739,1.7],"aim":[0.5,-0.31,0.9]},{"name":"S_u-0.8_z0.9_a4","pos":[-0.768,-2.784,0.9],"aim":[-0.5,-0.31,0.9]},{"name":"N_u-0.8_z0.9_a1","pos":[-0.757,2.746,0.9],"aim":[0.0,0.29,0.9]}],"panels":[{"wall":"N","u0":-2.74,"u1":2.84,"z0":1.13,"z1":2.1},{"wall":"S","u0":-2.76,"u1":1.7,"z0":0.05,"z1":2.1},{"wall":"W","u0":-2.84,"u1":1.03,"z0":0.05,"z1":2.1}],"panelMetrics":[{"wall":"N","nominal_area_m2":5.4126,"wall_supported_area_m2":4.3926,"measurable_area_m2":3.4486},{"wall":"S","nominal_area_m2":9.143,"wall_supported_area_m2":9.123,"measurable_area_m2":5.433},{"wall":"W","nominal_area_m2":7.9335,"wall_supported_area_m2":6.2935,"measurable_area_m2":5.8735}],"panelTotals":{"nominal":22.4891,"wallSupported":19.8091,"measurable":14.7551},"panelNote":"1차 opt4 최종 적용은 북·남·서 3면입니다. 탐색 후보 단계의 동쪽 소형 판(0.0756 m²)은 최종 제외했으며 평면도에도 그리지 않았습니다. 서쪽 판은 x=-3 m 벽에서 출입문 개구를 제외했습니다. 1차는 비교 기준이며 효능 승인이 아닙니다."},"opt2":{"label":"2차 후보 (미채택)","units":[{"name":"W_u+0.0_z0.8_b5","pos":[-2.76,0.0,0.8],"aim":[0.0,-0.31,1.2]},{"name":"S_u-0.8_z1.6_b9","pos":[-0.739,-2.678,1.6],"aim":[0.0,-1.21,0.9]},{"name":"S_u-1.7_z1.2_b7","pos":[-1.604,-2.736,1.2],"aim":[-0.9,-0.31,0.9]},{"name":"W_u+0.8_z0.8_b8","pos":[-2.784,0.768,0.8],"aim":[0.0,0.59,0.9]}],"panels":[{"wall":"N","u0":-2.66,"u1":2.84,"z0":0.08,"z1":1.7},{"wall":"S","u0":1.58,"u1":2.83,"z0":1.24,"z1":1.9},{"wall":"E","u0":-2.85,"u1":2.81,"z0":0.06,"z1":2.09}],"panelMetrics":[{"wall":"N","nominal_area_m2":8.91,"wall_supported_area_m2":7.616,"measurable_area_m2":5.026},{"wall":"S","nominal_area_m2":0.825,"wall_supported_area_m2":0.825,"measurable_area_m2":0.597},{"wall":"E","nominal_area_m2":11.4898,"wall_supported_area_m2":10.6198,"measurable_area_m2":7.8228}],"panelTotals":{"nominal":21.2248,"wallSupported":19.0608,"measurable":13.4458},"panelNote":"2차 후보는 북·남·동 3면을 사용한 미채택 안입니다. 오른쪽 방향 실제 양안 지지가 4/5→1/5로 줄어 1차 opt4를 비교 기준으로 유지했습니다."}},"rows":[{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1000,"dir":"right","lock":140,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1001,"dir":"top_foot","lock":117,"sup":null,"cap":false,"vio":true},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1002,"dir":"foot","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1003,"dir":"left","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1004,"dir":"top_foot","lock":98,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1005,"dir":"left","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1006,"dir":"top_foot","lock":107,"sup":null,"cap":true,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1007,"dir":"top_foot","lock":219,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1009,"dir":"top_foot","lock":164,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1011,"dir":"top_foot","lock":119,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1012,"dir":"right","lock":52,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1013,"dir":"foot","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1014,"dir":"right","lock":157,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1015,"dir":"top_foot","lock":137,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1016,"dir":"left","lock":43,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1017,"dir":"left","lock":200,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":1018,"dir":"top_foot","lock":153,"sup":null,"cap":true,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3000,"dir":"far_foot","lock":108,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3001,"dir":"far_head","lock":290,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3002,"dir":"far_left","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3004,"dir":"far_right","lock":315,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3005,"dir":"far_head","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3006,"dir":"far_left","lock":314,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3007,"dir":"far_left","lock":396,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3008,"dir":"far_head","lock":276,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3009,"dir":"far_foot","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3011,"dir":"far_right","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3012,"dir":"far_left","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3013,"dir":"far_foot","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3014,"dir":"door_corner","lock":546,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3015,"dir":"far_left","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3016,"dir":"door_corner","lock":651,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3017,"dir":"far_foot","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3018,"dir":"door_corner","lock":583,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"ctrl4_optical_retro_100hz_10ms","seed":3019,"dir":"far_left","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1000,"dir":"right","lock":113,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1001,"dir":"top_foot","lock":171,"sup":null,"cap":false,"vio":true},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1002,"dir":"foot","lock":61,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1003,"dir":"left","lock":90,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1004,"dir":"top_foot","lock":84,"sup":null,"cap":true,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1005,"dir":"left","lock":108,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1006,"dir":"top_foot","lock":70,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1007,"dir":"top_foot","lock":244,"sup":null,"cap":false,"vio":true},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1009,"dir":"top_foot","lock":143,"sup":null,"cap":true,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1011,"dir":"top_foot","lock":73,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1012,"dir":"right","lock":70,"sup":null,"cap":true,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1013,"dir":"foot","lock":130,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1014,"dir":"right","lock":66,"sup":null,"cap":false,"vio":true},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1015,"dir":"top_foot","lock":115,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1016,"dir":"left","lock":137,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1017,"dir":"left","lock":184,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":1018,"dir":"top_foot","lock":129,"sup":null,"cap":true,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3000,"dir":"far_foot","lock":108,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3001,"dir":"far_head","lock":250,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3002,"dir":"far_left","lock":352,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3004,"dir":"far_right","lock":269,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3005,"dir":"far_head","lock":232,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3006,"dir":"far_left","lock":288,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3007,"dir":"far_left","lock":381,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3008,"dir":"far_head","lock":237,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3009,"dir":"far_foot","lock":341,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3011,"dir":"far_right","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3012,"dir":"far_left","lock":257,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3013,"dir":"far_foot","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3014,"dir":"door_corner","lock":544,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3015,"dir":"far_left","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3016,"dir":"door_corner","lock":644,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3017,"dir":"far_foot","lock":339,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3018,"dir":"door_corner","lock":580,"sup":null,"cap":false,"vio":false},{"exp":"35경로","cond":"opt4_optical_retro_100hz_10ms","seed":3019,"dir":"far_left","lock":209,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5000,"dir":"west_door","lock":564,"sup":564,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5001,"dir":"head","lock":198,"sup":198,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5002,"dir":"foot","lock":192,"sup":192,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5003,"dir":"left","lock":245,"sup":245,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5004,"dir":"right","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5005,"dir":"west_door","lock":600,"sup":600,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5006,"dir":"head","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5008,"dir":"left","lock":166,"sup":166,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5009,"dir":"right","lock":97,"sup":97,"cap":false,"vio":true},{"exp":"25경로","cond":"opt1_second_val","seed":5010,"dir":"west_door","lock":551,"sup":551,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5011,"dir":"head","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5013,"dir":"left","lock":270,"sup":270,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5014,"dir":"right","lock":117,"sup":117,"cap":false,"vio":true},{"exp":"25경로","cond":"opt1_second_val","seed":5015,"dir":"west_door","lock":504,"sup":504,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5016,"dir":"head","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5017,"dir":"foot","lock":78,"sup":78,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5018,"dir":"left","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5019,"dir":"right","lock":331,"sup":331,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5020,"dir":"west_door","lock":625,"sup":625,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5021,"dir":"head","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5022,"dir":"foot","lock":294,"sup":294,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5023,"dir":"left","lock":317,"sup":317,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5024,"dir":"right","lock":333,"sup":333,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5027,"dir":"foot","lock":431,"sup":431,"cap":false,"vio":false},{"exp":"25경로","cond":"opt1_second_val","seed":5032,"dir":"foot","lock":276,"sup":276,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5000,"dir":"west_door","lock":420,"sup":420,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5001,"dir":"head","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5002,"dir":"foot","lock":215,"sup":215,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5003,"dir":"left","lock":191,"sup":191,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5004,"dir":"right","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5005,"dir":"west_door","lock":401,"sup":401,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5006,"dir":"head","lock":182,"sup":182,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5008,"dir":"left","lock":85,"sup":85,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5009,"dir":"right","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5010,"dir":"west_door","lock":394,"sup":394,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5011,"dir":"head","lock":276,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5013,"dir":"left","lock":175,"sup":175,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5014,"dir":"right","lock":284,"sup":284,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5015,"dir":"west_door","lock":369,"sup":369,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5016,"dir":"head","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5017,"dir":"foot","lock":266,"sup":266,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5018,"dir":"left","lock":205,"sup":218,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5019,"dir":"right","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5020,"dir":"west_door","lock":469,"sup":469,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5021,"dir":"head","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5022,"dir":"foot","lock":295,"sup":295,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5023,"dir":"left","lock":114,"sup":114,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5024,"dir":"right","lock":null,"sup":null,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5027,"dir":"foot","lock":516,"sup":516,"cap":false,"vio":false},{"exp":"25경로","cond":"opt2_second_val","seed":5032,"dir":"foot","lock":null,"sup":null,"cap":false,"vio":false}]};
 const NS="http://www.w3.org/2000/svg";
-const svg=document.getElementById("plan"), info=document.getElementById("info");
+const svg=document.getElementById("plan"), info=document.getElementById("info"), panelInfo=document.getElementById("panelInfo");
 let curLayout="opt4", selUnit=null;
-const S=100, O=320;
+const S=90, O=330;
 const X=x=>O+x*S, Y=y=>O-y*S;
+const WALL_KO={N:"북쪽",S:"남쪽",E:"동쪽",W:"서쪽"};
+const DOOR_Y0=-2.54, DOOR_Y1=-1.70;
+const HFOV=53.13;
+const DIR_KO={right:"오른쪽",top_foot:"상부-발치",foot:"발치",left:"왼쪽",far_foot:"원거리 발치",far_head:"원거리 머리맡",far_left:"원거리 왼쪽",far_right:"원거리 오른쪽",door_corner:"서쪽 문 모서리",west_door:"서쪽 문",head:"머리맡"};
 function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function signed(v){if(Math.abs(v)<0.15)return "중앙";return (v>0?"+":"")+v.toFixed(1)+" m";}
+function unitPlace(u){
+  const [x,y,z]=u.pos;const ax=Math.abs(x),ay=Math.abs(y);
+  if(ax>1.2&&ay>1.2&&Math.abs(ax-ay)<0.35){const ns=y>0?"북":"남",ew=x>0?"동":"서";return {wall:`${ns}${ew}쪽 모서리`,short:`${ns}${ew}`,full:`${ns}${ew}쪽 모서리`,offset:null,height:z};}
+  if(ay>=ax){const ns=y>0?"북":"남";return {wall:`${ns}쪽 벽`,short:`${ns} ${signed(x)}`,full:`${ns}쪽 벽 ${signed(x)}`,offset:x,height:z};}
+  const ew=x>0?"동":"서";return {wall:`${ew}쪽 벽`,short:`${ew} ${signed(y)}`,full:`${ew}쪽 벽 ${signed(y)}`,offset:y,height:z};
+}
+function unitTitle(u,i){const p=unitPlace(u);return `U${i+1} · ${p.full} · 높이 ${p.height.toFixed(1)} m`;}
+function panelSegments(p){
+  let segs=[[p.u0,p.u1]];
+  if(p.wall==="W"){segs=[];const a=p.u0,b=p.u1;if(a<DOOR_Y0)segs.push([a,Math.min(b,DOOR_Y0)]);if(b>DOOR_Y1)segs.push([Math.max(a,DOOR_Y1),b]);}
+  return segs.filter(([a,b])=>b>a+1e-6);
+}
 function drawLayout(key){
-  const L=DATA.layouts[key]; svg.innerHTML="";
-  el("rect",{x:X(-3),y:Y(3),width:600,height:600,fill:"#fff",stroke:"#222","stroke-width":4},svg);
-  el("text",{x:X(-3)+8,y:Y(3)+20,"font-size":13,fill:"#5b6673"},svg).textContent="6 m × 6 m (위 = +y)";
+  const L=DATA.layouts[key];svg.innerHTML="";
+  el("rect",{x:X(-3),y:Y(3),width:6*S,height:6*S,fill:"#fff",stroke:"none"},svg);
+  const wall=(x1,y1,x2,y2)=>el("line",{x1:X(x1),y1:Y(y1),x2:X(x2),y2:Y(y2),stroke:"#222","stroke-width":3},svg);
+  wall(-3,3,3,3);wall(3,3,3,-3);wall(3,-3,-3,-3);wall(-3,-3,-3,DOOR_Y0);wall(-3,DOOR_Y1,-3,3);
+  el("line",{x1:X(-3),y1:Y(DOOR_Y0),x2:X(-3),y2:Y(DOOR_Y1),stroke:"#b23d35","stroke-width":3,"stroke-dasharray":"5 4"},svg);
+  const doorText=el("text",{x:X(-3)+8,y:Y((DOOR_Y0+DOOR_Y1)/2)+4,"font-size":11,fill:"#b23d35"},svg);doorText.textContent="서쪽 문 개구";
+  const label=(x,y,text,anchor="middle",size=12,fill="#5b6673")=>{const t=el("text",{x,y,"font-size":size,fill,"text-anchor":anchor},svg);t.textContent=text;};
+  label(X(0),Y(3)-10,"북 (+y)");
+  label(X(0),Y(-3)+22,"남 (-y)");
+  label(X(-3)-6,Y(0)+4,"서 (-x)","end");
+  label(X(3)+6,Y(0)+4,"동 (+x)","start");
   el("rect",{x:X(-0.62),y:Y(0.78),width:1.24*S,height:2.06*S,fill:"#dfe6f0",stroke:"#6b7a90","stroke-width":2},svg);
-  el("text",{x:X(-0.55),y:Y(0.72),"font-size":12,fill:"#44506a"},svg).textContent="침대";
+  const bedText=el("text",{x:X(-0.55),y:Y(0.72),"font-size":12,fill:"#44506a"},svg);bedText.textContent="침대";
   el("rect",{x:X(-0.58),y:Y(0.62),width:1.16*S,height:1.86*S,fill:"rgba(200,40,40,.08)",stroke:"#b23d35","stroke-width":2,"stroke-dasharray":"6 4"},svg);
-  el("text",{x:X(-0.52),y:Y(-0.92),"font-size":12,fill:"#b23d35"},svg).textContent="보호 구역";
-  if(L.panels){for(const p of L.panels){let x1,y1,x2,y2;if(p.wall==="N"){x1=p.u0;y1=3;x2=p.u1;y2=3}else if(p.wall==="S"){x1=p.u0;y1=-3;x2=p.u1;y2=-3}else{x1=3;y1=p.u0;x2=3;y2=p.u1}el("line",{x1:X(x1),y1:Y(y1),x2:X(x2),y2:Y(y2),stroke:"#0b6b2f","stroke-width":8,"stroke-linecap":"round",opacity:.75},svg);}}
+  const zoneText=el("text",{x:X(-0.52),y:Y(-0.92),"font-size":12,fill:"#b23d35"},svg);zoneText.textContent="보호 구역";
+  for(const p of (L.panels||[])){
+    for(const [a,b] of panelSegments(p)){
+      let x1,y1,x2,y2;
+      if(p.wall==="N"){x1=a;y1=3;x2=b;y2=3;}
+      else if(p.wall==="S"){x1=a;y1=-3;x2=b;y2=-3;}
+      else if(p.wall==="E"){x1=3;y1=a;x2=3;y2=b;}
+      else{x1=-3;y1=a;x2=-3;y2=b;}
+      el("line",{x1:X(x1),y1:Y(y1),x2:X(x2),y2:Y(y2),stroke:"#0b6b2f","stroke-width":9,"stroke-linecap":"round",opacity:.85,"data-panel-wall":p.wall},svg);
+    }
+  }
+  const half=HFOV*Math.PI/180/2;
   L.units.forEach((u,i)=>{
-    const g=el("g",{class:"unit"+(selUnit===i?" sel":""),"data-i":i},svg);
-    const [x,y,z]=u.pos,[ax,ay,az]=u.aim;
-    const dx=ax-x,dy=ay-y;const ang=Math.atan2(dy,dx);
-    const p1=[X(x),Y(y)],p2=[X(x+Math.cos(ang-0.5)*1.6),Y(y+Math.sin(ang-0.5)*1.6)],p3=[X(x+Math.cos(ang+0.5)*1.6),Y(y+Math.sin(ang+0.5)*1.6)];
-    el("polygon",{points:`${p1} ${p2} ${p3}`,fill:"rgba(31,111,235,.10)"},g);
+    const g=el("g",{class:"unit"+(selUnit===i?" sel":""),"data-i":i,tabindex:"0",role:"button","aria-label":unitTitle(u,i)},svg);
+    const [x,y]=u.pos,[ax,ay]=u.aim;
+    const ang=Math.atan2(ay-y,ax-x);
+    const p1=[X(x),Y(y)],p2=[X(x+Math.cos(ang-half)*1.35),Y(y+Math.sin(ang-half)*1.35)],p3=[X(x+Math.cos(ang+half)*1.35),Y(y+Math.sin(ang+half)*1.35)];
+    el("polygon",{points:`${p1} ${p2} ${p3}`,fill:"rgba(31,111,235,.12)"},g);
     el("line",{x1:X(x),y1:Y(y),x2:X(ax),y2:Y(ay),stroke:"#1f6feb","stroke-width":1.5,"stroke-dasharray":"5 4"},g);
     el("circle",{cx:X(x),cy:Y(y),r:9,fill:"#1f6feb"},g);
-    el("text",{x:X(x)+12,y:Y(y)-8,"font-size":13,"font-weight":700,fill:"#12305e"},g).textContent="U"+(i+1);
+    const pl=unitPlace(u);const txt=`U${i+1} ${pl.short}`;
+    let tx=X(x),ty=Y(y)-12,anchor="middle";
+    if(y>2.2){ty=Y(y)+24;}
+    else if(y<-2.2){ty=Y(y)-12;}
+    else if(x<-2.2){tx=X(x)+14;ty=Y(y)-12;anchor="start";}
+    else if(x>2.2){tx=X(x)-14;ty=Y(y)-12;anchor="end";}
+    else if(x<0){tx=X(x)-12;ty=Y(y)-10;anchor="end";}
+    else {tx=X(x)+12;ty=Y(y)-10;anchor="start";}
+    const t=el("text",{x:tx,y:ty,"font-size":12,"font-weight":700,fill:"#12305e","text-anchor":anchor},g);t.textContent=txt;
     g.addEventListener("mouseenter",()=>showInfo(key,i));
+    g.addEventListener("focus",()=>showInfo(key,i));
     g.addEventListener("click",()=>{selUnit=i;drawLayout(key);showInfo(key,i);});
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selUnit=i;drawLayout(key);showInfo(key,i);}});
   });
 }
 function showInfo(key,i){
-  const L=DATA.layouts[key],u=L.units[i];
-  info.innerHTML=`<h3 style="margin-top:0">U${i+1} · ${u.name}</h3><table><tr><th>위치 (x,y,z m)</th><td>${u.pos.join(", ")}</td></tr><tr><th>조준점 (x,y,z m)</th><td>${u.aim.join(", ")}</td></tr><tr><th>배치</th><td>${L.label}</td></tr></table><p style="font-size:13px;color:#5b6673">유닛은 좌우 카메라 2대를 가진 양안 유닛으로, 기선 0.4 m·512×512·100 Hz·10 ms 지연을 가정합니다. 2차 후보의 녹색 선은 벽면 역반사판 구간입니다.</p>`;
+  const L=DATA.layouts[key],u=L.units[i],pl=unitPlace(u);
+  info.innerHTML=`<h3>${unitTitle(u,i)}</h3>
+    <table>
+      <tr><th>위치명</th><td>${pl.full}</td></tr>
+      <tr><th>높이</th><td>${pl.height.toFixed(2)} m</td></tr>
+      <tr><th>좌표 (x, y, z)</th><td>${u.pos.map(v=>v.toFixed(2)).join(", ")} m</td></tr>
+      <tr><th>조준점 (x, y, z)</th><td>${u.aim.map(v=>v.toFixed(2)).join(", ")} m</td></tr>
+      <tr><th>배치</th><td>${L.label}</td></tr>
+    </table>
+    <p class="small">한 세트 = 좌우 카메라 2대, 기선 40 cm 가정 · 512×512(주 시험 고정창 384×384) · 100 Hz · 지연 10 ms · 가정 화각 ${HFOV}° · 모형 범위 1~3 m(1 m 미만 사각) 가정. 부채꼴은 조준 방향과 가정 화각을 위에서 본 개략도입니다.</p>`;
+}
+function renderPanelInfo(key){
+  const L=DATA.layouts[key],metrics=L.panelMetrics||[];
+  const rows=(L.panels||[]).map(p=>{
+    const m=metrics.find(x=>x.wall===p.wall)||{};
+    const plane=(p.wall==="N"||p.wall==="S")?`x ${p.u0.toFixed(2)} ~ ${p.u1.toFixed(2)} m`:`y ${p.u0.toFixed(2)} ~ ${p.u1.toFixed(2)} m`;
+    const note=p.wall==="W"?"x=-3 m · 출입문 개구(y -2.54~-1.70 m, z 0~2.084 m) 제외":"—";
+    return `<tr><td>${WALL_KO[p.wall]}</td><td>${plane}</td><td>${p.z0.toFixed(2)} ~ ${p.z1.toFixed(2)} m</td><td>${(m.nominal_area_m2??0).toFixed(3)}</td><td>${(m.wall_supported_area_m2??0).toFixed(3)}</td><td>${(m.measurable_area_m2??0).toFixed(3)}</td><td>${note}</td></tr>`;
+  }).join("");
+  const t=L.panelTotals||{};
+  panelInfo.innerHTML=`<h3>${L.label} · 벽면 역반사판 위치와 높이</h3>
+    <p class="small" style="margin-top:0">평면도에는 높이 z가 표현되지 않으므로 이 표에 z 범위를 함께 표기합니다. 판은 벽면의 수직 사각형을 위에서 본 투영선으로 단순화한 개념도이며 실제 시트 질감·각도 의존성·설치 오차는 그리지 않았습니다.</p>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>벽면</th><th>평면 위치</th><th>높이 z 범위</th><th>명목 면적 m²</th><th>벽 지지 m²</th><th>측정 가능 m²</th><th>비고</th></tr></thead>
+      <tbody>${rows}
+      <tr><th>합계</th><td>${(L.panels||[]).length}면</td><td>—</td><td>${(t.nominal??0).toFixed(3)}</td><td>${(t.wallSupported??0).toFixed(3)}</td><td>${(t.measurable??0).toFixed(3)}</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small" style="margin-bottom:0">${L.panelNote||""}</p>`;
 }
 document.querySelectorAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>{
   curLayout=b.dataset.layout;selUnit=null;
   document.querySelectorAll("[data-layout]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
-  drawLayout(curLayout);info.innerHTML='<p style="color:#5b6673">유닛을 클릭하거나 마우스를 올리면 위치·조준점·하우징 정보가 표시됩니다.</p>';
+  drawLayout(curLayout);renderPanelInfo(curLayout);
+  info.innerHTML='<p class="small">유닛을 클릭하거나 마우스를 올리면 위치명·높이·조준점·가정이 표시됩니다.</p>';
 }));
 
 const state={exp:"35",dir:"",res:"",sel:null};
-const expCfg={"35":{label:"35경로: 대조 → 1차",conds:["ctrl4_optical_retro_100hz_10ms","opt4_optical_retro_100hz_10ms"],names:["대조 ctrl4","1차 opt4"]},"25":{label:"25경로: 1차 → 2차 후보",conds:["opt1_second_val","opt2_second_val"],names:["1차","2차 후보"]}};
-const dirSel=document.getElementById("dirSel"),resSel=document.getElementById("resSel");
-function initDir(){
-  const dirs=[...new Set(DATA.rows.map(r=>r.dir))].sort();
-  dirs.forEach(d=>{const o=document.createElement("option");o.value=d;o.textContent=d;dirSel.appendChild(o);});
-}
+const expCfg={
+  "35":{label:"35경로: 대조 → 1차",conds:["ctrl4_optical_retro_100hz_10ms","opt4_optical_retro_100hz_10ms"],names:["대조 ctrl4 (4세트)","1차 opt4 (3면·비교 기준)"],supRecorded:false},
+  "25":{label:"25경로: 1차 → 2차 후보",conds:["opt1_second_val","opt2_second_val"],names:["1차 opt4","2차 후보 (미채택)"],supRecorded:true}
+};
+const dirSel=document.getElementById("dirSel"),resSel=document.getElementById("resSel"),tbl=document.getElementById("tbl"),tiles=document.getElementById("tiles"),filterStatus=document.getElementById("filterStatus"),rowInfo=document.getElementById("rowInfo"),supNote=document.getElementById("supNote"),resultHelp=document.getElementById("resultHelp");
+function dirLabel(d){return DIR_KO[d]||d;}
 function rowsFor(){return DATA.rows.filter(r=>r.exp===state.exp+"경로");}
-function stat(list,key){return list.filter(r=>key==="lock"?r.lock!=null:key==="sup"?r.sup!=null:key==="cap"?r.cap:r.vio).length;}
+function initDir(){
+  dirSel.innerHTML='<option value="">전체</option>';
+  const dirs=[...new Set(rowsFor().map(r=>r.dir))].sort((a,b)=>dirLabel(a).localeCompare(dirLabel(b),"ko"));
+  dirs.forEach(d=>{const o=document.createElement("option");o.value=d;o.textContent=dirLabel(d);dirSel.appendChild(o);});
+  dirSel.value="";
+}
+function updateResOptions(){
+  const cfg=expCfg[state.exp];
+  const opts=[["","전체"],["lock","3D 채택"],["cap","유효 포획"],["vio","위반 시행"]];
+  if(cfg.supRecorded)opts.splice(2,0,["sup","양안 지지"]);
+  resSel.innerHTML="";
+  opts.forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;resSel.appendChild(o);});
+  resSel.value="";
+  supNote.innerHTML=cfg.supRecorded
+    ?"25경로 양안 지지는 실제 픽셀 지지 기준으로 측정되었습니다: 1차 19/25, 2차 16/25. 측정값이 없는 행은 ‘없음’으로 표시합니다."
+    :"<b>35경로 원자료에는 최초 양안 지지 필드가 없어 양안 지지는 미기록입니다(0/35로 집계하지 않음).</b> 따라서 35경로에서는 양안 지지 필터를 숨겼습니다. 25경로로 전환하면 측정된 양안 지지(1차 19/25, 2차 16/25)를 볼 수 있습니다.";
+}
+function stat(list,key){
+  if(key==="sup"){if(!expCfg[state.exp].supRecorded)return null;return list.filter(r=>r.sup!=null).length;}
+  if(key==="lock")return list.filter(r=>r.lock!=null).length;
+  if(key==="cap")return list.filter(r=>r.cap).length;
+  return list.filter(r=>r.vio).length;
+}
+function bar(v){return v==null?'<span class="no">—</span>':`<span class="bar" style="width:${Math.max(3,Math.round(v/maxTick*80))}px"></span>${v}`;}
+let maxTick=1;
 function render(){
-  const cfg=expCfg[state.exp];const all=rowsFor();
+  const cfg=expCfg[state.exp],all=rowsFor();
   const seeds=[...new Set(all.map(r=>r.seed))];
   const bySeed=s=>Object.fromEntries(all.filter(r=>r.seed===s).map(r=>[r.cond,r]));
-  const dirs=[...new Set(all.map(r=>r.dir))];
   const filtered=seeds.filter(s=>{
     const rows=all.filter(r=>r.seed===s);const dir=rows[0].dir;
     if(state.dir&&dir!==state.dir)return false;
-    if(state.res){const c=rows.some(r=>state.res==="lock"?r.lock!=null:state.res==="sup"?r.sup!=null:state.res==="cap"?r.cap:r.vio);if(!c)return false;}
+    if(state.res){
+      const ok=state.res==="lock"?rows.some(r=>r.lock!=null):state.res==="sup"?rows.some(r=>r.sup!=null):state.res==="cap"?rows.some(r=>r.cap):rows.some(r=>r.vio);
+      if(!ok)return false;
+    }
     return true;
   });
-  const tiles=document.getElementById("tiles");tiles.innerHTML="";
+  if(state.sel!=null&&!filtered.includes(state.sel))state.sel=null;
+  tiles.innerHTML="";
   cfg.conds.forEach((c,i)=>{
     const rs=all.filter(r=>r.cond===c);const n=rs.length;
+    const supText=cfg.supRecorded?`양안 지지 ${stat(rs,"sup")}/${n}`:"양안 지지 미기록";
     const t=document.createElement("div");t.className="tile";
-    t.innerHTML=`<small>${cfg.names[i]}</small><b>3D 채택 ${stat(rs,"lock")}/${n} · 양안 지지 ${stat(rs,"sup")}/${n}</b><small>유효 포획 ${stat(rs,"cap")}/${n} · 위반 시행 ${stat(rs,"vio")}/${n}</small>`;
+    t.innerHTML=`<small>${cfg.names[i]} · 전체 ${n}경로 집계</small><b>3D 채택 ${stat(rs,"lock")}/${n} · ${supText}</b><small>유효 포획 ${stat(rs,"cap")}/${n} · 위반 시행 ${stat(rs,"vio")}/${n}</small>`;
     tiles.appendChild(t);
   });
-  const maxTick=Math.max(...all.map(r=>Math.max(r.lock||0,r.sup||0)),1);
-  const tbl=document.getElementById("tbl");
-  let h="<thead><tr><th>시드</th><th>방향</th>"+cfg.names.map(n=>`<th>${n} 3D 채택 틱</th><th>${n} 양안 지지 틱</th><th>${n} 유효 포획</th><th>${n} 위반</th>`).join("")+"</tr></thead><tbody>";
+  const filterBits=[];
+  if(state.dir)filterBits.push(`방향: ${dirLabel(state.dir)}`);
+  if(state.res)filterBits.push(`결과: ${resSel.options[resSel.selectedIndex]?.textContent||state.res}`);
+  filterStatus.textContent=`전체 ${seeds.length}경로 중 ${filtered.length}경로 표시${filterBits.length?" · "+filterBits.join(" · "):" · 필터 없음"} · 위 타일은 필터·선택과 무관한 전체 ${seeds.length}경로 집계입니다.`;
+  maxTick=Math.max(...all.map(r=>Math.max(r.lock||0,r.sup||0)),1);
+  let h="<thead><tr><th>시드</th><th>방향</th>"+cfg.names.map(n=>`<th>${n}<br>3D 채택 틱</th><th>${n}<br>양안 지지 틱</th><th>${n}<br>유효 포획</th><th>${n}<br>위반</th>`).join("")+"</tr></thead><tbody>";
   for(const s of filtered){
     const m=bySeed(s);const dir=m[cfg.conds[0]].dir;
-    h+=`<tr class="row${state.sel===s?" sel":""}" data-seed="${s}"><td>${s}</td><td>${dir}</td>`;
-    for(const c of cfg.conds){const r=m[c];const bar=v=>v==null?'<span class="no">—</span>':`<span class="bar" style="width:${Math.max(3,Math.round(v/maxTick*80))}px"></span> ${v}`;
-      h+=`<td>${bar(r.lock)}</td><td>${bar(r.sup)}</td><td class="${r.cap?"ok":"no"}">${r.cap?"포획":"—"}</td><td class="${r.vio?"bad":"no"}">${r.vio?"위반":"—"}</td>`;}
+    h+=`<tr class="row${state.sel===s?" sel":""}" data-seed="${s}" tabindex="0"><td>${s}</td><td>${dirLabel(dir)}</td>`;
+    for(const c of cfg.conds){
+      const r=m[c];
+      let supCell;
+      if(!cfg.supRecorded)supCell='<span class="unrecorded" title="원자료에 최초 양안 지지 필드가 없음">미기록</span>';
+      else if(r.sup==null)supCell='<span class="no" title="측정된 실제 양안 지지 없음">없음</span>';
+      else supCell=bar(r.sup);
+      h+=`<td>${bar(r.lock)}</td><td>${supCell}</td><td class="${r.cap?"ok":"no"}">${r.cap?"포획":"—"}</td><td class="${r.vio?"bad":"no"}">${r.vio?"위반":"—"}</td>`;
+    }
     h+="</tr>";
   }
   tbl.innerHTML=h+"</tbody>";
-  tbl.querySelectorAll("tr.row").forEach(tr=>tr.addEventListener("click",()=>{state.sel=Number(tr.dataset.seed);render();}));
+  tbl.querySelectorAll("tr.row").forEach(tr=>{
+    const pick=()=>{state.sel=Number(tr.dataset.seed);render();};
+    tr.addEventListener("click",pick);
+    tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+  });
+  renderRowInfo(all,bySeed,cfg);
+  resultHelp.innerHTML="<b>지표 구분:</b> 3D 채택은 칼만 필터가 3D 상태를 만든 경로입니다. 실제 양안 지지는 두 카메라가 모기를 확인한 관측이 기록된 경로이고, 유효 포획은 6 m 가상 시험에서 담당 팔이 보호구역 진입 전에 잡았고 접촉·관절 속도·가속·래킷 속도 제한을 지킨 경우입니다. 서로 다른 지표이며 3D 채택을 실제 양안 지지·유효 포획과 동일시하지 않습니다. 35경로 양안 지지는 원자료에 필드가 없어 미기록(0 아님), 25경로는 측정되어 1차 19/25·2차 16/25입니다. 예: 5011 경로에서 2차는 2.76초에 위치를 잡았지만 두 카메라가 모기를 확인한 적은 없습니다.";
 }
-document.querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",()=>{state.exp=b.dataset.exp;state.dir="";state.res="";state.sel=null;dirSel.value="";resSel.value="";document.querySelectorAll("[data-exp]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render();}));
-dirSel.addEventListener("change",()=>{state.dir=dirSel.value;render();});
-resSel.addEventListener("change",()=>{state.res=resSel.value;render();});
-initDir();drawLayout(curLayout);render();
+function renderRowInfo(all,bySeed,cfg){
+  if(state.sel==null){rowInfo.innerHTML='<p class="small" style="margin:0">행을 클릭하거나 키보드로 선택하면 그 <b>1경로</b>의 값을 따로 볼 수 있습니다. 위 타일은 전체 집계이며 선택 행과 분모가 다릅니다.</p>';return;}
+  const m=bySeed(state.sel);if(!m){rowInfo.innerHTML="";return;}
+  const dir=m[cfg.conds[0]].dir;
+  let rows="";
+  for(let i=0;i<cfg.conds.length;i++){
+    const r=m[cfg.conds[i]];
+    const sup=!cfg.supRecorded?"미기록":(r.sup==null?"없음":r.sup+"틱");
+    const lock=r.lock==null?"없음":`${r.lock}틱 (${(r.lock*0.01).toFixed(2)}초)`;
+    rows+=`<tr><td>${cfg.names[i]}</td><td>${lock}</td><td>${sup}</td><td>${r.cap?"포획":"없음"}</td><td>${r.vio?"위반":"없음"}</td></tr>`;
+  }
+  rowInfo.innerHTML=`<h3>선택한 경로: 시드 ${state.sel} · ${dirLabel(dir)} <span class="small">(1경로 기준)</span></h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>조건</th><th>3D 채택 틱</th><th>양안 지지 틱</th><th>유효 포획</th><th>위반</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="small" style="margin-bottom:0">이 카드는 선택한 1경로만의 값입니다. 위 타일과 필터 상태의 전체 ${all.length?[...new Set(all.map(r=>r.seed))].length:0}경로 집계와 분모가 다릅니다.</p>`;
+}
+document.querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",()=>{
+  state.exp=b.dataset.exp;state.dir="";state.res="";state.sel=null;
+  document.querySelectorAll("[data-exp]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  initDir();updateResOptions();render();
+}));
+dirSel.addEventListener("change",()=>{state.dir=dirSel.value;state.sel=null;render();});
+resSel.addEventListener("change",()=>{state.res=resSel.value;state.sel=null;render();});
+drawLayout(curLayout);renderPanelInfo(curLayout);initDir();updateResOptions();render();
 </script>
 </body>
 </html>
